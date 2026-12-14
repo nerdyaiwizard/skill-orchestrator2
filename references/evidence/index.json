@@ -19,6 +19,7 @@
         "--task",
         "debug skill-orchestrator2",
         "--load-list-json",
+        "--no-cache",
         "--home-override",
         "tests/fixtures/evidence_catalog"
       ]
@@ -40,6 +41,7 @@
         "--task",
         "write tests for skill-orchestrator2",
         "--load-list-json",
+        "--no-cache",
         "--home-override",
         "tests/fixtures/evidence_catalog"
       ]
@@ -64,6 +66,7 @@
         "--task",
         "brutally honest review of skill skill-orchestrator2, rate 1-10",
         "--load-list-json",
+        "--no-cache",
         "--home-override",
         "tests/fixtures/evidence_catalog"
       ]
@@ -89,6 +92,7 @@
         "--task",
         "refining skill-orchestrator2 as product owner",
         "--load-list-json",
+        "--no-cache",
         "--home-override",
         "tests/fixtures/evidence_catalog"
       ]
@@ -110,6 +114,7 @@
         "--task",
         "build a nextjs dashboard",
         "--load-list-json",
+        "--no-cache",
         "--home-override",
         "tests/fixtures/evidence_catalog"
       ]
@@ -129,6 +134,7 @@
         "--task",
         "deciding the next steps as product owner and an expert",
         "--load-list-json",
+        "--no-cache",
         "--home-override",
         "tests/fixtures/evidence_catalog"
       ]
@@ -148,6 +154,7 @@
         "--task",
         "deciding the next steps as product owner and an expert",
         "--load-list-json",
+        "--no-cache",
         "--home-override",
         "tests/fixtures/evidence_catalog"
       ]

@@ -106,11 +106,11 @@ def main() -> int:
             "--load-list-json",
         ]
         if not use_live:
-            rel_args.extend(["--home-override", "tests/fixtures/evidence_catalog"])
+            rel_args.extend(["--no-cache", "--home-override", "tests/fixtures/evidence_catalog"])
 
         cmd = [sys.executable, str(DISCOVER), "--project", project_arg, "--task", case["task"], "--load-list-json"]
         if not use_live:
-            cmd.extend(["--home-override", str(FIXTURE_HOME)])
+            cmd.extend(["--no-cache", "--home-override", str(FIXTURE_HOME)])
 
         proc = subprocess.run(
             cmd,
