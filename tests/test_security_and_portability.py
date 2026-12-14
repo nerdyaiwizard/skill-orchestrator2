@@ -21,10 +21,8 @@ def write_skill(base_dir: Path, name: str, description: str, body: str = "Follow
     skill_dir = base_dir / name
     skill_dir.mkdir(parents=True, exist_ok=True)
     skill_md = skill_dir / "SKILL.md"
-    skill_md.write_text(
-        f"---\nname: {name}\ndescription: {description}\n---\n\n# {name}\n\n{body}\n",
-        encoding="utf-8",
-        newline="\n",
+    skill_md.write_bytes(
+        f"---\nname: {name}\ndescription: {description}\n---\n\n# {name}\n\n{body}\n".encode("utf-8")
     )
     return skill_md
 

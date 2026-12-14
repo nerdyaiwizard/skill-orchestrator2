@@ -135,7 +135,7 @@ def main() -> int:
 
         if should_write:
             dest = EVIDENCE / f"{case['id']}.json"
-            dest.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+            dest.write_bytes((json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 
         index["cases"].append(
             {
@@ -151,10 +151,8 @@ def main() -> int:
         )
 
     if should_write:
-        (EVIDENCE / "index.json").write_text(
-            json.dumps(index, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-            newline="\n",
+        (EVIDENCE / "index.json").write_bytes(
+            (json.dumps(index, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         )
     print(json.dumps({"status": "wrote" if should_write else "verified", "mode": index["mode"], "cases": len(index["cases"])}, ensure_ascii=False))
     return 0

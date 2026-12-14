@@ -7,7 +7,7 @@
       "name": "nextjs",
       "canonical": "nextjs",
       "skill_md": "{project}/tests/fixtures/evidence_catalog/.gemini/config/skills/nextjs/SKILL.md",
-      "score": 36,
+      "score": 32,
       "why": [
         "name-match:nextjs",
         "task-match:nextjs",
