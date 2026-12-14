@@ -1,0 +1,156 @@
+{
+  "schema": 2,
+  "mode": "fixture",
+  "cases": [
+    {
+      "id": "debug",
+      "task": "debug skill-orchestrator2",
+      "project": ".",
+      "file": "references/evidence/debug.json",
+      "exit_code": 0,
+      "gap": false,
+      "canonical": [
+        "systematic-debugging"
+      ],
+      "args": [
+        "scripts/discover_skills.py",
+        "--project",
+        ".",
+        "--task",
+        "debug skill-orchestrator2",
+        "--load-list-json",
+        "--home-override",
+        "tests/fixtures/evidence_catalog"
+      ]
+    },
+    {
+      "id": "write-tests-self",
+      "task": "write tests for skill-orchestrator2",
+      "project": ".",
+      "file": "references/evidence/write-tests-self.json",
+      "exit_code": 0,
+      "gap": false,
+      "canonical": [
+        "test-driven-development"
+      ],
+      "args": [
+        "scripts/discover_skills.py",
+        "--project",
+        ".",
+        "--task",
+        "write tests for skill-orchestrator2",
+        "--load-list-json",
+        "--home-override",
+        "tests/fixtures/evidence_catalog"
+      ]
+    },
+    {
+      "id": "skill-review",
+      "task": "brutally honest review of skill skill-orchestrator2, rate 1-10",
+      "project": ".",
+      "file": "references/evidence/skill-review.json",
+      "exit_code": 0,
+      "gap": false,
+      "canonical": [
+        "skill-creator",
+        "skill-design-principles",
+        "skill-development",
+        "writing-skills"
+      ],
+      "args": [
+        "scripts/discover_skills.py",
+        "--project",
+        ".",
+        "--task",
+        "brutally honest review of skill skill-orchestrator2, rate 1-10",
+        "--load-list-json",
+        "--home-override",
+        "tests/fixtures/evidence_catalog"
+      ]
+    },
+    {
+      "id": "refine-orchestrator",
+      "task": "refining skill-orchestrator2 as product owner",
+      "project": ".",
+      "file": "references/evidence/refine-orchestrator.json",
+      "exit_code": 0,
+      "gap": false,
+      "canonical": [
+        "skill-creator",
+        "skill-design-principles",
+        "skill-development",
+        "test-driven-development",
+        "writing-skills"
+      ],
+      "args": [
+        "scripts/discover_skills.py",
+        "--project",
+        ".",
+        "--task",
+        "refining skill-orchestrator2 as product owner",
+        "--load-list-json",
+        "--home-override",
+        "tests/fixtures/evidence_catalog"
+      ]
+    },
+    {
+      "id": "nextjs-dashboard",
+      "task": "build a nextjs dashboard",
+      "project": ".",
+      "file": "references/evidence/nextjs-dashboard.json",
+      "exit_code": 0,
+      "gap": false,
+      "canonical": [
+        "nextjs"
+      ],
+      "args": [
+        "scripts/discover_skills.py",
+        "--project",
+        ".",
+        "--task",
+        "build a nextjs dashboard",
+        "--load-list-json",
+        "--home-override",
+        "tests/fixtures/evidence_catalog"
+      ]
+    },
+    {
+      "id": "next-steps-english",
+      "task": "deciding the next steps as product owner and an expert",
+      "project": ".",
+      "file": "references/evidence/next-steps-english.json",
+      "exit_code": 0,
+      "gap": true,
+      "canonical": [],
+      "args": [
+        "scripts/discover_skills.py",
+        "--project",
+        ".",
+        "--task",
+        "deciding the next steps as product owner and an expert",
+        "--load-list-json",
+        "--home-override",
+        "tests/fixtures/evidence_catalog"
+      ]
+    },
+    {
+      "id": "drive-root",
+      "task": "deciding the next steps as product owner and an expert",
+      "project": "__ROOT__",
+      "file": "references/evidence/drive-root.json",
+      "exit_code": 0,
+      "gap": true,
+      "canonical": [],
+      "args": [
+        "scripts/discover_skills.py",
+        "--project",
+        "__ROOT__",
+        "--task",
+        "deciding the next steps as product owner and an expert",
+        "--load-list-json",
+        "--home-override",
+        "tests/fixtures/evidence_catalog"
+      ]
+    }
+  ]
+}

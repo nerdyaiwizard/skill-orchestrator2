@@ -1,0 +1,18 @@
+{
+  "schema": 5,
+  "gap": false,
+  "hint": null,
+  "paths": [
+    {
+      "name": "systematic-debugging",
+      "canonical": "systematic-debugging",
+      "skill_md": "{project}/tests/fixtures/evidence_catalog/.gemini/config/skills/systematic-debugging/SKILL.md",
+      "score": 32,
+      "why": [
+        "name-stem:debugging",
+        "intent:debug,debugging",
+        "intent-owner"
+      ]
+    }
+  ]
+}

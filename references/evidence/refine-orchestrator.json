@@ -1,0 +1,52 @@
+{
+  "schema": 5,
+  "gap": false,
+  "hint": null,
+  "paths": [
+    {
+      "name": "skill-creator",
+      "canonical": "skill-creator",
+      "skill_md": "{project}/tests/fixtures/evidence_catalog/.gemini/config/skills/skill-creator/SKILL.md",
+      "score": 12,
+      "why": [
+        "phrase:self-meta"
+      ]
+    },
+    {
+      "name": "skill-design-principles",
+      "canonical": "skill-design-principles",
+      "skill_md": "{project}/tests/fixtures/evidence_catalog/.gemini/config/skills/skill-design-principles/SKILL.md",
+      "score": 12,
+      "why": [
+        "phrase:self-meta"
+      ]
+    },
+    {
+      "name": "skill-development",
+      "canonical": "skill-development",
+      "skill_md": "{project}/tests/fixtures/evidence_catalog/.gemini/config/skills/skill-development/SKILL.md",
+      "score": 12,
+      "why": [
+        "phrase:self-meta"
+      ]
+    },
+    {
+      "name": "test-driven-development",
+      "canonical": "test-driven-development",
+      "skill_md": "{project}/tests/fixtures/evidence_catalog/.gemini/config/skills/test-driven-development/SKILL.md",
+      "score": 12,
+      "why": [
+        "phrase:self-meta"
+      ]
+    },
+    {
+      "name": "writing-skills",
+      "canonical": "writing-skills",
+      "skill_md": "{project}/tests/fixtures/evidence_catalog/.gemini/config/skills/writing-skills/SKILL.md",
+      "score": 12,
+      "why": [
+        "phrase:self-meta"
+      ]
+    }
+  ]
+}

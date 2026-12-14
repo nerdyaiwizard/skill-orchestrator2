@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skill-orchestrator2"
+version = "3.0.0"
+description = "Zero-dependency multi-harness skill & agent orchestrator with JIT closed load lists, Superpowers routing, security scanning, and verified execution gates."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "nerdyaiwizard" }]
+keywords = ["ai-agents", "skills", "orchestrator", "jit", "antigravity", "claude-code", "codex", "cursor", "grok"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/nerdyaiwizard/skill-orchestrator2"
+Repository = "https://github.com/nerdyaiwizard/skill-orchestrator2"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 110
+src = ["scripts", "hooks", "tests"]

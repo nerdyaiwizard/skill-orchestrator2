@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "description": "Reusable multi-skill packs with word-boundary relevance boosts.",
+  "bundles": {
+    "fullstack-web": {
+      "stack_signals": ["node_js_ts", "nextjs", "react", "tailwind", "supabase"],
+      "task_keywords": ["frontend", "nextjs", "next.js", "react", "ui", "tailwind", "dashboard", "landing", "web app", "saas", "fullstack", "vercel"],
+      "skill_keywords": ["next", "nextjs", "react", "frontend", "ui", "ux", "tailwind", "typescript", "playwright", "accessibility", "supabase", "auth", "vercel"],
+      "boost": 4,
+      "verification_gates": ["build", "tests", "runtime"]
+    },
+    "python-api": {
+      "stack_signals": ["python", "fastapi", "django", "flask", "postgres_sql", "pytest"],
+      "task_keywords": ["fastapi", "django", "flask", "pydantic", "alembic", "sqlalchemy", "worker", "scraping", "pipeline"],
+      "skill_keywords": ["python", "fastapi", "django", "flask", "api", "postgres", "sql", "migration", "pytest", "security", "async", "auth"],
+      "boost": 4,
+      "verification_gates": ["build", "tests", "runtime"]
+    },
+    "go-systems": {
+      "stack_signals": ["go", "go_web", "grpc", "postgres_sql", "docker"],
+      "task_keywords": ["golang", "go", "microservice", "grpc", "concurrency", "postgis", "high-throughput", "cli"],
+      "skill_keywords": ["go", "golang", "grpc", "postgres", "postgis", "sql", "docker", "k6", "performance", "security"],
+      "boost": 4,
+      "verification_gates": ["build", "tests"]
+    },
+    "devops-ship": {
+      "stack_signals": ["docker", "kubernetes", "terraform", "github_actions", "railway", "netlify"],
+      "task_keywords": ["deploy", "docker", "dockerfile", "compose", "k8s", "kubernetes", "terraform", "ci", "cd", "ci/cd", "github actions", "railway", "netlify", "vercel", "cloudflare", "wrangler", "render", "release", "production"],
+      "skill_keywords": ["docker", "kubernetes", "k8s", "terraform", "ci", "cd", "devops", "deploy", "railway", "netlify", "vercel", "cloudflare", "wrangler", "render", "observability", "security"],
+      "boost": 4,
+      "verification_gates": ["build", "security"]
+    },
+    "database-data": {
+      "stack_signals": ["postgres_sql", "supabase"],
+      "task_keywords": ["postgres", "postgresql", "sql", "prisma", "drizzle", "alembic", "sqlalchemy", "supabase", "migration", "schema", "database"],
+      "skill_keywords": ["postgres", "sql", "prisma", "drizzle", "alembic", "migration", "supabase", "database", "schema"],
+      "boost": 4,
+      "verification_gates": ["build", "tests"]
+    },
+    "mobile-apps": {
+      "stack_signals": [],
+      "task_keywords": ["ios", "android", "expo", "react native", "swiftui", "testflight", "app store", "apk", "aab", "mobile"],
+      "skill_keywords": ["ios", "android", "expo", "swiftui", "mobile", "testflight", "app-store", "eas"],
+      "boost": 4,
+      "verification_gates": ["build", "tests"]
+    },
+    "browser-automation": {
+      "stack_signals": ["playwright", "node_js_ts", "python"],
+      "task_keywords": ["playwright", "scrape", "scraper", "browser", "stealth", "e2e", "automation", "crawler", "bot"],
+      "skill_keywords": ["playwright", "browser", "scrape", "scraper", "e2e", "testing", "automation"],
+      "boost": 3,
+      "verification_gates": ["runtime"]
+    },
+    "agentic-ai": {
+      "stack_signals": ["agentic_ai", "python", "node_js_ts"],
+      "task_keywords": ["agent", "agentic", "llm", "langgraph", "langchain", "rag", "mcp", "prompt", "orchestrator", "eval"],
+      "skill_keywords": ["agent", "agentic", "llm", "langgraph", "langchain", "rag", "mcp", "prompt", "eval"],
+      "boost": 4,
+      "verification_gates": ["tests", "security"]
+    },
+    "security-review": {
+      "stack_signals": [],
+      "task_keywords": ["security", "audit", "auth", "authentication", "oauth", "oauth2", "jwt", "rbac", "session", "owasp", "pentest", "threat", "hardening", "encryption", "security review"],
+      "skill_keywords": ["security", "audit", "auth", "authentication", "jwt", "oauth", "owasp", "review", "crypto", "secrets"],
+      "boost": 5,
+      "verification_gates": ["security", "tests"]
+    }
+  }
+}

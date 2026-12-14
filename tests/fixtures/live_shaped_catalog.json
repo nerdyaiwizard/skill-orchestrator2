@@ -1,0 +1,686 @@
+[
+  {
+    "name": "instagrow-review-recovery",
+    "description": "Resolve release-review blockers in ~/workspace/app, especially root verify failures, recruitment-crm backend/frontend production build failures, campaign outreach race conditions, paused/completed campaign send leaks, and unsupported outreach channels. Use when the user asks to fix reviewer comments, make the app release-ready, recover broken verification, or continue review feedback in this repo.",
+    "scope": "global",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "review-agent",
+    "description": "Perform a read-only, defect-first review of a specified code change and return every actionable finding. Use when another agent delegates review of uncommitted changes, a base-branch diff, a commit, or custom review instructions.",
+    "scope": "global",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "security-best-practices",
+    "description": "Perform language and framework specific security best-practice reviews and suggest improvements. Trigger only when the user explicitly requests security best practices guidance, a security review/report, or secure-by-default coding help. Trigger only for supported languages (python, javascript/typescript, go). Do not trigger for general code review, debugging, or non-security tasks.",
+    "scope": "global",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "skill-creator",
+    "description": "Guide for creating effective skills. This skill should be used when users want to create a new skill (or update an existing skill) that extends Codex's capabilities with specialized knowledge, workflows, or tool integrations.",
+    "scope": "global",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "chrome-devtools-plugin:a11y-debugging",
+    "description": "Uses Chrome DevTools MCP for accessibility (a11y) debugging and auditing based on web.dev guidelines. Use when testing semantic HTML, ARIA labels, focus states, keyboard navigation, tap targets, and color contrast.",
+    "scope": "plugin:chrome-devtools-plugin",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "chrome-devtools-plugin:memory-leak-debugging",
+    "description": "Diagnoses and resolves memory leaks in JavaScript/Node.js applications. Use when a user reports high memory usage, OOM errors, or wants to analyze heapsnapshots or run memory leak detection tools like memlab.",
+    "scope": "plugin:chrome-devtools-plugin",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "data-agent-kit-plugin:gcp-managed-airflow-dag-authoring",
+    "description": "Guides the authoring and validation of Apache Airflow DAGs for Managed Service for Apache Airflow (MSAA; formerly Cloud Composer). Covers environment context discovery, Airflow 2 vs 3 compatibility, authoring best practices, and local/remote validation processes. Use when creating or extending an Airflow DAG. Don't use when authoring Python code unrelated to Airflow DAGs.",
+    "scope": "plugin:data-agent-kit-plugin",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "data-agent-kit-plugin:gcs-security-assessment",
+    "description": "Assesses the security posture of Google Cloud Storage (GCS) buckets and projects. Grounds every finding in gathered telemetry, evaluates buckets against Google security best practices (public access, IAM over-granting, CMEK, VPC Service Controls, audit logging), and correlates signals to flag toxic combinations of individually low-risk settings, with actionable remediation. Use whenever a user asks for a security scan, audit, review, vulnerability check, or compliance assessment (including SAIF) — or simply asks whether their buckets, project, or data are secure, exposed, public, or misconfigured, who can access their data, or wants storage hardened or locked down, e.g. before a launch. Don't use for diagnosing a specific access failure or 403, managing or configuring storage, investigating a live outage, or non-GCS resources (Compute Engine, GKE, etc.).",
+    "scope": "plugin:data-agent-kit-plugin",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "data-agent-kit-plugin:google-cloud-auth-verification",
+    "description": "Mandatory Step 0 pre-flight execution order and authentication verification for Google Cloud Platform (GCP), Application Default Credentials (ADC), gcloud CLI, Spark, Dataproc, BigQuery, GCS, and notebook runtimes. Use whenever interacting with GCP resources, running Spark/PySpark pipelines, BigQuery queries, GCS paths (gs://), or creating/running notebooks.",
+    "scope": "plugin:data-agent-kit-plugin",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "data-agent-kit-plugin:google-cloud-storage-basics",
+    "description": "Stores, retrieves, and manages data as objects in Cloud Storage (Google Cloud Storage, or GCS) buckets. Use when you need to interact with Cloud Storage — create or configure buckets, upload, download, stream, or transfer data, organize objects with folders, generate signed URLs, control access (IAM, ACLs, public access prevention), set storage classes and tiering (Standard, Nearline, Coldline, Archive), manage cost and lifecycle, protect data (versioning, encryption/CMEK, retention and Bucket Lock, object holds, soft delete), host static websites, trigger Pub/Sub notifications on object changes, mount buckets as a file system (gcsfuse), or optimize storage performance at any scale. Covers the gcloud storage / gsutil CLI, JSON and XML APIs, client libraries, Terraform, and Cloud Storage MCP servers. Don't use for block storage (Persistent Disk), data warehousing/analytics (BigQuery), or databases (Cloud SQL, Spanner, Bigtable, Firestore).",
+    "scope": "plugin:data-agent-kit-plugin",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "data-agent-kit-plugin:google-cloud-storage-bucket-architect",
+    "description": "Creates Cloud Storage (Google Cloud Storage, or GCS) buckets. Analyzes the workload (sensitive data, media hosting, ingestion, web hosting, archiving, backup, logging, analytics, AI/ML, or general-purpose), validates project-level security settings, and designs a secure-by-default, cost-effective configuration (location, storage class, uniform bucket-level access, public access prevention, soft delete, lifecycle) before creating it. Use whenever a user wants to create, make, set up, provision, or spin up a bucket, or needs object storage for an app, service, pipeline, or dataset — even a \"simple\" or \"default\" bucket, or when bucket creation is one step in a larger workflow. Outputs or executes the creation via gcloud, the JSON/REST API, Terraform, or SDK client libraries (C++, Java, Python, Go). Don't use for anything other than creating new buckets — for uploads, downloads, access changes, or reconfiguring existing buckets, use google-cloud-storage-basics.",
+    "scope": "plugin:data-agent-kit-plugin",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "data-agent-kit-plugin:google-cloud-storage-fuse",
+    "description": "Mounts Cloud Storage buckets as a POSIX file system with Cloud Storage FUSE (gcsfuse). Use when you need to interact with gcsfuse — decide whether FUSE, native gs:// reads, or Filestore/Managed Lustre fits a workload, deploy tuned mounts on GKE, Compute Engine, or Cloud Run, enable and size the file, stat, and list caches, tune mount flags or config-file settings, apply workload profiles, keep ML checkpointing safe (rename atomicity, hierarchical namespace, close-time finalization, concurrent writers), or diagnose slow training, low throughput, or GCS bill spikes on existing mounts with gcsfuse metrics. Covers mount semantics, the gcsfuse CLI and config file, the GKE gcsfuse CSI driver (Workload Identity principal:// bindings, profile StorageClasses, sidecar sizing), and Cloud Run volume mounts. Don't use for bucket administration or data management without a mount (google-cloud-storage-basics) or for fully POSIX-compliant shared file systems (Filestore, Managed Lustre).",
+    "scope": "plugin:data-agent-kit-plugin",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "modern-web-guidance-plugin:chrome-extensions",
+    "description": "Build and publish Chrome Extensions using Manifest V3 best practices. Use this skill whenever the user asks to create, modify, debug, or understand Chrome browser extensions, add-ons, or anything involving the Chrome Extensions API. Trigger on mentions of: 'Chrome extension', 'browser extension', 'manifest.json', 'content script', 'service worker' (in browser context), 'popup' (in browser extension context), 'side panel', 'chrome.* API', 'declarativeNetRequest', 'omnibox', 'context menu' (in extension context), 'userScripts', 'user script', 'script manager', or any request to build functionality that integrates with the Chrome browser UI. Also trigger for publishing to the Chrome Web Store: 'publish extension', preparing an extension for publishing, responding to a review rejection, writing permission justifications, or drafting a privacy policy.",
+    "scope": "plugin:modern-web-guidance-plugin",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "science:workflow-skill-creator",
+    "description": "Distills a completed user workflow or interaction into a reusable agent skill. Use when the user asks to turn their workflow, interaction, or multi-step process into a skill, or when they say \"make this a skill\", \"create a skill from what we just did\", \"package this workflow\" or similar. Do not use for creating skills from scratch without an existing workflow (use a generic skill-creator for that).",
+    "scope": "plugin:science",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "superpowers:receiving-code-review",
+    "description": "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation",
+    "scope": "plugin:superpowers",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "superpowers:requesting-code-review",
+    "description": "Use when completing tasks, implementing major features, or before merging to verify work meets requirements",
+    "scope": "plugin:superpowers",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "superpowers:systematic-debugging",
+    "description": "Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes",
+    "scope": "plugin:superpowers",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "superpowers:test-driven-development",
+    "description": "Use when implementing any feature or bugfix, before writing implementation code",
+    "scope": "plugin:superpowers",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "superpowers:writing-skills",
+    "description": "Use when creating new skills, editing existing skills, or verifying skills work before deployment",
+    "scope": "plugin:superpowers",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "a11y-debugging",
+    "description": "Uses Chrome DevTools MCP for accessibility (a11y) debugging and auditing based on web.dev guidelines. Use when testing semantic HTML, ARIA labels, focus states, keyboard navigation, tap targets, and color contrast.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "auth",
+    "description": "Authentication integration guidance — Clerk (native Vercel Marketplace), Descope, and Auth0 setup for Next.js applications. Covers middleware auth patterns, sign-in/sign-up flows, and Marketplace provisioning. Use when implementing user authentication.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "batch-draft-writer",
+    "description": "Drafts multiple email replies or follow-ups in batch using the Superhuman Mail MCP server — processing your inbox in bulk rather than one email at a time. Use this skill whenever someone asks to \"draft replies to my unread emails\", \"respond to all my emails\", \"write follow-ups for my meetings this week\", \"batch draft responses\", \"draft emails for all threads that need a reply\", \"auto-draft my inbox\", \"help me respond to everything\", \"write follow-up emails based on my meetings\", \"process my inbox\", \"draft responses to these threads\", or any variation of wanting multiple emails drafted at once. Also trigger when someone says \"I have a bunch of emails to respond to\", \"help me get through my inbox\", \"draft a mail merge\", \"send personalized emails to these people\", or wants to create multiple drafts from a single prompt. Trigger broadly — if someone wants more than one email drafted, this skill should activate.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "code-review",
+    "description": "Reviews code changes using CodeRabbit AI. Use when user asks for code review, PR feedback, code quality checks, security issues, or requests fix-review cycles.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "deep-security-scan",
+    "description": "Use when the user asks for a deep, exhaustive, multi-pass, or variance-reducing repository-wide or scoped-path Codex Security scan. Run repeated independent discovery passes over one resolved scope with worker-specific threat models, semantically merge candidates, synthesize one canonical validation threat model, then run validation, attack-path analysis, canonical JSON completion, and generated reporting once. Do not use for PRs, commits, branch diffs, or working-tree diffs.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "frontend-testing-debugging",
+    "description": "Use when testing, debugging, or making targeted improvements to rendered frontend apps through the Build Web Apps or web dev plugin: local dev servers, UI regressions, interaction bugs, console errors, responsive layout, and visual QA. Check whether the Browser plugin is available and use it first when it is; otherwise use regular Playwright with the recorded reason.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "gws-docs-write",
+    "description": "Google Docs: Append text to a document.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "memory-leak-debugging",
+    "description": "Diagnoses and resolves memory leaks in JavaScript/Node.js applications. Use when a user reports high memory usage, OOM errors, or wants to analyze heapsnapshots or run memory leak detection tools like memlab.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "nextjs",
+    "description": "Next.js App Router expert guidance. Use when building, debugging, or architecting Next.js applications — routing, Server Components, Server Actions, Cache Components, layouts, middleware/proxy, data fetching, rendering strategies, and deployment on Vercel.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "openai-api-troubleshooting",
+    "description": "Use when an OpenAI API request fails and Codex needs to classify the likely cause, explain the next step, and route to the right follow-up. Covers common runtime failures such as blocked outbound network access, invalid credentials, exhausted API quota or credits, rate limits, and model, project, or organization access issues; delegate key provisioning to openai-platform-api-key and current documentation lookups to openai-docs.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "receiving-code-review-gemini-superpowers",
+    "description": "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "recipe-review-meet-participants",
+    "description": "Review who attended a Google Meet conference and for how long.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "recipe-review-overdue-tasks",
+    "description": "Find Google Tasks that are past due and need attention.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "requesting-code-review-gemini-superpowers",
+    "description": "Use when completing tasks, implementing major features, or before merging to verify work meets requirements",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "security-scan",
+    "description": "Use for a standard, single-pass security audit of an entire repository or a scoped path, package folder, or submodule with no diff to review.  This is the default repository scan.  Do not use for PR/commit/branch/working-tree diffs, or for deep, multi-pass, or variance-reducing scans.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "shopify-app-store-review",
+    "description": "Run a pre-submission compliance check against your Shopify app's codebase. Reviews App Store requirements and surfaces likely issues before you submit for official review.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "skill-creator-claude",
+    "description": "Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an existing skill, run evals to test a skill, benchmark skill performance with variance analysis, or optimize a skill's description for better triggering accuracy.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "systematic-debugging-gemini-superpowers",
+    "description": "Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "test-driven-development-gemini-superpowers",
+    "description": "Use when implementing any feature or bugfix, before writing implementation code",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "test-triage",
+    "description": "Triage macOS tests across Xcode and SwiftPM. Use when narrowing failures, explaining assertions or crashes, or separating setup from regressions.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-account-setup",
+    "description": "Create and configure a Twilio account from scratch. Covers free trial signup, trial limitations, getting credentials (Account SID and Auth Token), buying a phone number, verifying recipient numbers for trial use, SDK installation, first API call, subaccount management (creation, inheritance, credential isolation, limits), and enabling specific products (AI Assistants, Conversations, Verify, ConversationRelay, WhatsApp). Use this skill before any other Twilio skill if you do not yet have a Twilio account or need to enable a product. For Organization-level governance (SSO, SCIM, multi-team), see `twilio-organizations-setup`.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-agent-augmentation-architect",
+    "description": "Planning skill for augmenting human agents with real-time AI intelligence. Qualifies the developer's use case across coaching, compliance, QA, and routing to recommend the right Conversation Intelligence + Conversation Memory + TaskRouter architecture. Handles both \"I want to add AI coaching to my call center\" and \"configure Conversation Intelligence operators for script adherence.\"",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-agent-connect",
+    "description": "Use when building or integrating Twilio Agent Connect (TAC) to connect third-party LLM agent runtimes with Twilio Voice, Messaging, ConversationRelay, Conversation Memory, Conversation Orchestrator, or Enterprise Knowledge.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-ai-agent-architect",
+    "description": "Planning skill for AI-powered conversational agents. Qualifies the developer's use case across outcome sophistication, entry point, and customer profile to recommend the right Twilio Conversations architecture and implementation skills. Handles both high-level requests (\"build me a voice AI assistant\") and specific ones (\"integrate ConversationRelay with my OpenAI backend\").",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-call-recordings",
+    "description": "Record Twilio voice calls correctly. Covers the critical distinction between Record verb (voicemail) and Dial record (call recording), dual-channel for QA, mid-call pause for PCI, Conference recording, and the ConversationRelay workaround. Use this skill whenever you need to capture call audio for compliance, QA, or analytics.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-cli-reference",
+    "description": "Twilio CLI reference for managing Twilio resources from the terminal. Covers installation, credential profiles, phone number provisioning, sending SMS and email, webhook configuration, local development with a tunneling service, debugging with watch and logs, serverless deployment, and plugin ecosystem. Use when the developer asks to \"just do it\", \"set this up\", \"run a command\", mentions \"CLI\", \"command line\", or \"terminal\", or when an AI agent can execute a task directly instead of writing application code.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-compliance-onboarding",
+    "description": "Registrations required BEFORE Twilio traffic works. Covers messaging programs (A2P 10DLC, toll-free verification, WhatsApp WABA, RCS, short code, alphanumeric sender) and voice trust programs (STIR/SHAKEN, Voice Integrity, Branded Calling, CNAM). Each number/sender type has its own program — registration blocks traffic until complete.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-compliance-traffic",
+    "description": "Rules you must follow for Twilio messaging and voice traffic. Covers TCPA (consent tiers, quiet hours, DNC), GDPR (EU consent, right to deletion), PCI DSS (payment recording, Pay verb), HIPAA (BAA, PHI), FDCPA (debt collection limits), CAN-SPAM, WhatsApp policies, SHAKEN/STIR, and consent management patterns. Use this skill proactively when developers have working traffic to ensure they follow the rules.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-conference-calls",
+    "description": "Build multi-party calls using Twilio Conference. Covers warm transfer, cold transfer, coaching (whisper), hold vs mute, participant modes, and supervisor barge. Use this skill for any contact center, support line, or scenario requiring transfers, holds, or multi-party calls.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-content-template-builder",
+    "description": "Create, manage, and send message templates using Twilio's Content API. Covers template creation for WhatsApp, SMS, RCS, and MMS; variable usage; WhatsApp Meta approval; and sending templates via ContentSid. Use this skill when building structured messages that require pre-approval or consistent formatting across channels.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-conversation-orchestrator",
+    "description": "Configure automatic conversation capture and routing with Twilio Conversation Orchestrator. Covers Configuration creation, channel capture rules, grouping types, status timeouts, Memory Store linkage, Intelligence linkage, and conversation lifecycle. Use this skill to automatically capture SMS, voice, WhatsApp, RCS, and web chat traffic into unified conversations without manually creating conversations or participants.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-conversations-classic-api",
+    "description": "Build multi-channel messaging experiences using Twilio Conversations (classic) API. Covers creating conversations, adding participants (SMS, WhatsApp, chat), sending messages, and handling webhooks. Use this skill to manage persistent multi-party or multi-channel conversations beyond single-message SMS/WhatsApp.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-customer-memory",
+    "description": "Store and retrieve customer context using Twilio Conversation Memory. Covers Memory Store provisioning, profile management, traits, observations, conversation summaries, and semantic Recall. Use this skill to give AI agents or human agents persistent memory of customer interactions across sessions and channels.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-customer-support-architect",
+    "description": "Planning skill for building customer service and support systems. Qualifies the developer's needs across the support ladder (self-service → AI agents → contact center), channel mix, and scale to recommend the right Twilio architecture. Handles both \"build me a call center\" and \"add an IVR to my existing support line.\"",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-debugging-observability",
+    "description": "Debug Twilio integrations and set up production observability. Covers the Console Debugger, Monitor Alerts API, Event Streams for error log streaming, status callback tracking, common error codes, and a systematic debugging workflow. Use this skill whenever a Twilio integration produces errors, messages fail to deliver, calls drop unexpectedly, or you need to set up monitoring for a production deployment.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-email-deliverability-advisor",
+    "description": "Deliverability advisor for the Twilio Email API specifically. Use ONLY when the developer explicitly mentions Twilio Email, comms.twilio.com, or a Twilio (non-SendGrid) email program. For all other deliverability questions — including generic ones — use twilio-sendgrid-deliverability-advisor.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-email-send",
+    "description": "Use when the caller has Twilio credentials (Account SID + Auth Token or API Key SID + Secret) and needs to send email via comms.twilio.com/v1/Emails. This is Twilio-native email — NOT SendGrid. Do NOT use if the caller has a SendGrid API key (SG.-prefix) — use twilio-sendgrid-email-send instead. Covers single sends, batch sends up to 10,000 recipients, Liquid personalization, operation tracking, and error handling.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-enterprise-knowledge",
+    "description": "Add knowledge retrieval to AI agents using Twilio's Enterprise Knowledge product. Enterprise Knowledge is a centralized, searchable repository of your organization's documents, websites, and content — FAQs, support policies, warranty terms, product catalogs. Current models don't have access to how you run your business today. Enterprise Knowledge gives agents a way to query this repository during a conversation and ground their responses in your actual approved source material. This skill covers provisioning a Knowledge Base and uploading knowledge sources from web URLs, PDFs, and raw text, and running semantic search to retrieve relevant chunks at runtime. Enterprise Knowledge is shared across your organization — it captures what your organization knows and how it is meant to run. It is distinct from Conversation Memory (twilio-customer-memory), which is scoped to individual end-customers and captures what you know about a specific person. The two are designed to be combined: enterprise content for business practices, customer memory for personalization.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-iam-auth-setup",
+    "description": "Set up and manage Twilio authentication credentials: Auth Tokens, API keys (Standard, Main, Restricted), Access Tokens for client-side SDKs, and credential rotation. Use this skill as a prerequisite foundation before making any Twilio API calls.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-identity-verification-advisor",
+    "description": "Planning skill for identity verification and fraud prevention. Qualifies the developer's needs across authentication method, channel selection, fraud risk level, and user experience to recommend the right Twilio Verify + Lookup architecture. Handles login, signup, password reset, and risk-adaptive verification.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-isv-sms-best-practices",
+    "description": "Best practices for ISVs (Independent Software Vendors) building SMS features into multi-tenant SaaS platforms using Twilio. Covers customer onboarding for A2P and toll-free compliance, subaccount architecture, sender management, billing patterns, and common ISV pitfalls. Use this when building SMS capabilities that your customers will use to message their end users.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-lookup-phone-intelligence",
+    "description": "Look up phone number intelligence via Twilio Lookup v2 API. Covers number validation, line type detection (mobile/landline/VoIP), SIM swap detection, caller name, identity match, and SMS pumping risk scoring. Use this skill to validate numbers or assess fraud risk before sending messages or calls.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-marketing-promotions-advisor",
+    "description": "Planning skill for marketing and promotional messaging. Qualifies the developer's campaign needs across channel selection, compliance, audience segmentation, and delivery tracking to recommend the right Twilio messaging architecture. Handles both \"set up a promotional SMS campaign\" and \"build a multi-channel engagement pipeline with Segment integration.\"",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-messaging-channel-advisor",
+    "description": "Planning skill that helps the developer pick the right Twilio messaging channel — SMS, MMS, RCS, or WhatsApp — for a given use case. Qualifies intent across content type, geography, use case (marketing / notifications / OTP / support), cost model, and brand presence. Use when the developer asks \"which channel should I use\", \"SMS vs RCS vs WhatsApp\", mentions a country or region, asks about branded messaging, rich content, or fallback — and proactively when the developer says \"send SMS\" but their use case (rich content, international reach, branded experience) would benefit from a different channel.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-messaging-overview",
+    "description": "Twilio Messaging channel overview and onboarding guide. Covers all channels (SMS, WhatsApp, RCS, Facebook Messenger), the unified Messages API, channel selection guidance, and the recommended setup sequence from first message to production monitoring. Start here before choosing a specific messaging channel.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-messaging-services",
+    "description": "Create and configure Twilio Messaging Services for production messaging. Covers sender pools, geo-match, sticky sender, message scheduling, compliance toolkit, SMS pumping protection, link shortening, and intelligent alerts. Use this skill when setting up production-ready messaging infrastructure.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-messaging-webhooks",
+    "description": "Receive and respond to inbound messages and track outbound delivery status via Twilio webhooks — across SMS, MMS, WhatsApp, and RCS. Covers webhook request parameters, replying with TwiML, validating webhook signatures for security, and handling status callbacks. Use this skill whenever an agent needs to handle incoming messages on any channel or track outbound message delivery in real time.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-notifications-alerts-advisor",
+    "description": "Planning skill for transactional notifications, alerts, and reminders. Qualifies the developer's needs across urgency, channel selection, delivery confirmation, and fallback patterns to recommend the right Twilio notification architecture. Handles both \"send shipping updates to customers\" and \"build a multi-channel alert system with delivery confirmation and fallback.\"",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-numbers-senders",
+    "description": "Choose the right Twilio number type and sender BEFORE building. Covers phone numbers (local, toll-free, short code, mobile), alphanumeric sender IDs, WhatsApp senders, RCS agents, international availability, and regulatory bundles. Each number type has its own compliance program — choosing wrong means rebuilding. Use this skill first.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-organizations-setup",
+    "description": "Set up and manage Twilio Organizations for centralized account and user governance. Covers the Organization > Account > Subaccount hierarchy, roles (Owner/Admin/Standard), managed vs independent accounts, domain registration, SSO enforcement, SCIM provisioning, and Organization merging. Use this skill when managing multiple Twilio accounts or users across teams.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-rcs-messaging",
+    "description": "Send RCS Business Messages via Twilio. Covers compliance onboarding (7-part US process), sender profile setup, sending rich cards and carousels, SMS fallback, device support (Android + iOS 18 caveats), and common errors. Use this skill when building RCS messaging or onboarding an RCS sender.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-regulatory-compliance-bundles",
+    "description": "Manage regulatory compliance for international phone numbers. Covers what bundles are, which countries require them, how to create End-Users and Supporting Documents, evaluate and submit bundles, fix evaluation failures, update bundles when regulations change, and ISV multi-account patterns. Use this skill when provisioning numbers outside the US.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-reliability-patterns",
+    "description": "Handle rate limits, retries, and failures when building on Twilio at scale. Covers 429 exponential backoff with jitter, per-number throughput limits, StatusCallback resilience, thin-receiver pattern, and fallback chains. Use this skill whenever sending messages or making calls at volume, or when building production-grade Twilio integrations.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-security-api-auth",
+    "description": "Choose the right Twilio authentication method and implement it correctly. Covers Auth Token (testing only), API Keys (production standard), OAuth2 client_credentials (time-limited bearer tokens), Access Tokens (client-side SDKs), and test credentials. Use this skill before making any Twilio API calls in production.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-security-compliance-hipaa",
+    "description": "Configure Twilio accounts for HIPAA compliance. Covers BAA requirements, HIPAA Project designation (self-service and support), eligible services list, per-product requirements (Voice, SMS, ConversationRelay, Conversation Intelligence, Flex, Verify), message redaction, and what is NOT eligible. Use this skill when developers are building healthcare workflows on Twilio.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-security-hardening",
+    "description": "Secure Twilio applications against common attacks. Covers credential management (API keys vs auth tokens), request validation (webhook signature verification), PCI DSS compliance, HIPAA account requirements, SMS pumping prevention, geo-permissions, and account isolation patterns. Use this skill when developers are building or deploying Twilio apps.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-send-message",
+    "description": "Send messages via Twilio's Programmable Messaging API across all channels — SMS, MMS, RCS, and WhatsApp. Covers text messages, media, rich content (cards, carousels, buttons), template-based sends, Messaging Services, status callbacks, and WhatsApp's 24-hour service window. Use when the user wants to send a message — whether they say \"send SMS\", \"text message\", \"branded message\", \"rich message\", \"WhatsApp message\", \"RCS message\", \"notification\", or \"alert\". For picking the right channel for a use case, first consult twilio-messaging-channel-advisor.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-sendgrid-account-setup",
+    "description": "Set up a SendGrid account for email delivery. Covers API key creation (SG.-prefix), domain authentication (DKIM/SPF via CNAME records), Single Sender Verification for testing, SDK installation, and the relationship between SendGrid and Twilio credentials. Use before any other SendGrid skill. This skill is for SendGrid only — not the Twilio Email API (comms.twilio.com).",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-sendgrid-deliverability-advisor",
+    "description": "Diagnostic and advisory skill for email deliverability problems. Use when a developer asks why emails are going to spam, not reaching the inbox, getting blocked, bouncing, or how to improve sender reputation — with or without a specified platform. Covers SendGrid-specific tooling: SPF, DKIM, DMARC, BIMI, IP warmup, list hygiene, bounce/spam rate thresholds, and Engagement Quality Score (SEQ). Do NOT use for Twilio Email (comms.twilio.com / Account SID + Auth Token) — use twilio-email-deliverability-advisor instead. Do NOT use for general email sending questions — use twilio-sendgrid-email-send (SendGrid) or twilio-email-deliverability-advisor instead.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-sendgrid-email-send",
+    "description": "Send transactional and bulk email via the SendGrid v3 Mail Send API. Covers single sends, personalized batch sends with dynamic templates, scheduled sends with cancellation, attachments, and sandbox mode for testing. Use this skill when the caller has a SendGrid API key (SG.-prefix). Do NOT use this skill if the caller is using the Twilio Email API (comms.twilio.com) — that is a separate product with different credentials.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-sendgrid-email-settings",
+    "description": "Configure SendGrid dynamic templates (Handlebars), tracking settings (opens, clicks, subscriptions), link branding for custom tracking domains, and content types (HTML, plain text, AMP). Use when customizing SendGrid email content, tracking behavior, or branded links. Requires a SendGrid API key (SG.-prefix) — not applicable to the Twilio Email API (comms.twilio.com).",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-sendgrid-engagement-quality",
+    "description": "Monitor email program health with SendGrid Engagement Quality (SEQ) scores. Covers the SEQ API endpoints, the 5 scoring metrics (engagement recency, open rate, bounce classification, bounce rate, spam rate), eligibility requirements, and interpreting scores for deliverability improvement. Use when diagnosing SendGrid deliverability issues or monitoring sender reputation. Requires a SendGrid API key (SG.-prefix) — not applicable to the Twilio Email API (comms.twilio.com).",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-sendgrid-inbound-parse",
+    "description": "Receive inbound email via SendGrid Inbound Parse webhook. Covers MX record setup, parsed vs raw mode, handling attachments, and common pitfalls. Use when building email-to-app workflows like support ticket creation or email processing pipelines. Requires a SendGrid API key (SG.-prefix) — not applicable to the Twilio Email API (comms.twilio.com).",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-sendgrid-suppressions",
+    "description": "Manage SendGrid email suppressions: bounces, blocks, spam reports, invalid emails, global unsubscribes, and ASM suppression groups. Covers when and how to remove suppressions, reputation impact, and category-based unsubscribe management. Use when debugging SendGrid delivery issues or building unsubscribe flows. Requires a SendGrid API key (SG.-prefix) — not applicable to the Twilio Email API (comms.twilio.com).",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-sendgrid-webhooks",
+    "description": "Track email delivery and engagement via SendGrid Event Webhooks. Covers all 11 event types (delivery + engagement), webhook handler implementation, ECDSA signature verification, batched event processing, and common debugging patterns. Use when building SendGrid delivery tracking, engagement analytics, or bounce handling. Requires a SendGrid API key (SG.-prefix) — not applicable to the Twilio Email API (comms.twilio.com).",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-sms-send-message",
+    "description": "SMS and MMS deep-dive reference. Covers SMS-specific error codes, message filtering troubleshooting (\"Messages Being Filtered or Blocked?\" diagnostic checklist), MMS media support (US/CA/AU only), and SMS pumping indicators. For sending SMS, use twilio-send-message instead. Use this skill only when debugging SMS delivery issues or needing SMS-specific details not in the consolidated send skill.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-taskrouter-routing",
+    "description": "Route tasks to agents using Twilio TaskRouter. Covers Workers, Task Queues, Workflows, Reservations, skills-based routing, and common gotchas (hyphen attributes, HAS operator, reservation cascade). Use this skill for any multi-agent contact center, support queue, or AI agent escalation routing.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-verify-send-otp",
+    "description": "Send and verify one-time passcodes (OTPs) via Twilio Verify over SMS, RCS, voice, email, or WhatsApp. Covers creating a Verify Service, sending tokens, checking submitted codes, automatic WhatsApp-to-SMS fallback, and service configuration. TOTP is supported via the Factors API (a separate family from channel-based OTP). Use this skill to add phone or email verification or two-factor authentication to any application.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-voice-conversation-relay",
+    "description": "Build AI-powered voice agents using Twilio ConversationRelay. Handles real-time speech recognition (ASR), text-to-speech (TTS), and bidirectional audio streaming via WebSocket. Covers TwiML setup, WebSocket message types, LLM integration, streaming responses, and voice provider configuration. Use this skill to build voice bots, IVR replacements, or real-time AI voice assistants on Twilio calls.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-voice-outbound-calls",
+    "description": "Make outbound phone calls via Twilio's Programmable Voice REST API. Covers the full voice platform: calls.create(), answering machine detection (AMD), conference-based agent bridging, call recording, status tracking, and SIP Trunking. Use this skill for outbound calls, sales dialers, or when asking what voice APIs are available.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-voice-twiml",
+    "description": "Build voice call logic using TwiML (Twilio Markup Language). Covers the core verbs (Say, Play, Gather, Dial, Record, Conference), generating TwiML with Python and Node.js SDKs, and a complete inbound call IVR example. Use this skill to define call behavior for inbound or outbound calls.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-webhook-architecture",
+    "description": "Design, secure, and operate Twilio webhook endpoints. Covers inbound event handling, status callbacks, signature validation, connection overrides for retry and timeout tuning, local development tunneling, and production hardening. Use this skill whenever an agent needs to receive HTTP callbacks from Twilio for any product -- messaging, voice, verify, or event streams.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-whatsapp-manage-senders",
+    "description": "Create, configure, and manage WhatsApp Business senders via Twilio's Channels Senders API. Covers programmatic sender registration, profile setup, webhook configuration, sender lifecycle statuses, and ISV flows. Use this skill to register and manage production WhatsApp senders at scale.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "twilio-whatsapp-send-message",
+    "description": "WhatsApp messaging deep-dive reference. Covers the 24-hour service window rules (free-form vs template mode), sandbox setup for testing, template approval workflow, production sender requirements, and WhatsApp-specific error handling. For sending WhatsApp messages, use twilio-send-message instead. Use this skill when setting up WhatsApp for the first time or debugging WhatsApp-specific delivery behavior.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "vercel-firewall",
+    "description": "Vercel Firewall and security expert guidance. Use when configuring DDoS protection, WAF rules, rate limiting, bot filtering, IP allow/block lists, OWASP rulesets, Attack Challenge Mode, or any security configuration on the Vercel platform.",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "writing-skills-gemini-superpowers",
+    "description": "Use when creating new skills, editing existing skills, or verifying skills work before deployment",
+    "scope": "global-grok-imported",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "review",
+    "description": "Run a reviewer subagent against your whole branch vs main, your uncommitted working state, a named branch, a single GitHub PR, or an entire Graphite/stacked-PR stack (one reviewer subagent per PR). A bare /review defaults to reviewing your uncommitted working state when the tree is dirty, or your whole branch vs main when the tree is clean. Main, local, and branch modes write a review file plus a summary to disk. PR and stack modes post the findings as a PENDING GitHub review for the user to inspect and submit through the UI. Use --main for an explicit clean-tree branch review, --stack for stacked PRs, --submit to publish immediately as COMMENT, or --approve to publish and approve; the default remains PENDING.",
+    "scope": "global-grok-bundled",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "skill-design-principles",
+    "description": "Concise, high-signal principles for writing and editing skills well. Use whenever authoring or editing a skill.",
+    "scope": "global-grok-bundled",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "skill-development",
+    "description": "This skill should be used when the user wants to \"create a skill\", \"add a skill to plugin\", \"write a new skill\", \"improve skill description\", \"organize skill content\", or needs guidance on skill structure, progressive disclosure, or skill development best practices for Claude Code plugins.",
+    "scope": "claude-plugin:1aa8f02ec832",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "receiving-code-review",
+    "description": "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation",
+    "scope": "claude-plugin:6.3.0",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "requesting-code-review",
+    "description": "Use when completing tasks, implementing major features, or before merging to verify work meets requirements",
+    "scope": "claude-plugin:6.3.0",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "systematic-debugging",
+    "description": "Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes",
+    "scope": "claude-plugin:6.3.0",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "test-driven-development",
+    "description": "Use when implementing any feature or bugfix, before writing implementation code",
+    "scope": "claude-plugin:6.3.0",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "writing-skills",
+    "description": "Use when creating new skills, editing existing skills, or verifying skills work before deployment",
+    "scope": "claude-plugin:6.3.0",
+    "trust": "external:plugin"
+  },
+  {
+    "name": "build-run-debug",
+    "description": "Build, run, and debug macOS apps with shell-first Xcode and Swift workflows.",
+    "scope": "global-codex",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "debug-optimize-lcp",
+    "description": "Debug and optimize Largest Contentful Paint using Chrome DevTools.",
+    "scope": "global-codex",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "playwright-e2e",
+    "description": "Playwright end to end browser tests for the web app.",
+    "scope": "unverified:user",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "docker-deploy",
+    "description": "Docker deploy workflows for services.",
+    "scope": "unverified:user",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "expo-deployment",
+    "description": "Deploy Expo apps to the iOS App Store, Android Play Store, and web hosting.",
+    "scope": "global-codex",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "render-docker",
+    "description": "Build and deploy Docker containers on Render.",
+    "scope": "global-codex",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "tgcloud-edge-miniapp-deployment",
+    "description": "Deploy Telegram Mini Apps on Telegram Cloud.",
+    "scope": "unverified:user",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "stripe-webhooks",
+    "description": "Add Stripe webhook handlers for payment events.",
+    "scope": "unverified:user",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "propose-security-hardening",
+    "description": "Security hardening proposals from findings.",
+    "scope": "global-codex",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "security-diff-scan",
+    "description": "Security review of a pull request or git diff.",
+    "scope": "global-codex",
+    "trust": "unverified:user"
+  },
+  {
+    "name": "claude-security",
+    "description": "Language and framework security best-practice reviews.",
+    "scope": "external:plugin",
+    "trust": "external:plugin"
+  }
+]

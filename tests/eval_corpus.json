@@ -1,0 +1,261 @@
+[
+  {
+    "id": "debug",
+    "task": "debug skill-orchestrator2",
+    "plant": [
+      {"name": "systematic-debugging", "description": "Use this to debug bugs and unexpected failures."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions and debug them in the browser."},
+      {"name": "gcs-security-assessment", "description": "Assess GCS buckets."},
+      {"name": "ios-app-store-automation", "description": "Ship iOS apps."},
+      {"name": "skill-design-principles", "description": "Write and edit skills well."},
+      {"name": "test-driven-development", "description": "Write failing tests first."}
+    ],
+    "must_include": ["systematic-debugging"],
+    "must_exclude": [
+      "chrome-extensions",
+      "gcs-security-assessment",
+      "ios-app-store-automation",
+      "skill-orchestrator2",
+      "skill-design-principles",
+      "test-driven-development"
+    ]
+  },
+  {
+    "id": "fastapi-login",
+    "task": "add login to the FastAPI service",
+    "stack": {"python": ["app.py"], "fastapi": ["app.py"]},
+    "plant": [
+      {"name": "fastapi-auth", "description": "Add login and auth to a FastAPI service."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions."},
+      {"name": "bigquery-data-transfer-service", "description": "Discovers BigQuery Data Transfer Service configurations."},
+      {"name": "render-web-services", "description": "Configures Render web services and ports."},
+      {"name": "twilio-messaging-services", "description": "Create Twilio Messaging Services for production."},
+      {"name": "vercel-services", "description": "Vercel Services for monorepo backends."}
+    ],
+    "must_include": ["fastapi-auth"],
+    "must_exclude": ["chrome-extensions", "bigquery-data-transfer-service", "render-web-services", "twilio-messaging-services", "vercel-services"]
+  },
+  {
+    "id": "write-tests",
+    "task": "write tests for the python api",
+    "stack": {"python": ["pyproject.toml"]},
+    "plant": [
+      {"name": "pytest-patterns", "description": "Write pytest unit tests for python apis."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions."},
+      {"name": "gws-docs-write", "description": "Google Docs: Append text to a document."},
+      {"name": "batch-draft-writer", "description": "Drafts multiple email replies in batch."},
+      {"name": "vulnerability-writeup", "description": "Write up vulnerabilities from disclosure notes."},
+      {"name": "run-workflow", "description": "Run a Grok Build workflow script."},
+      {"name": "managing-python-dependencies", "description": "Manage Python dependencies and virtualenvs."},
+      {"name": "hf-cloud-python-env-setup", "description": "Set up an isolated Python environment for SageMaker."}
+    ],
+    "must_include": ["pytest-patterns"],
+    "must_exclude": [
+      "chrome-extensions",
+      "gws-docs-write",
+      "batch-draft-writer",
+      "vulnerability-writeup",
+      "run-workflow",
+      "managing-python-dependencies",
+      "hf-cloud-python-env-setup"
+    ]
+  },
+  {
+    "id": "skill-review",
+    "task": "review this skill skill-reviewer",
+    "plant": [
+      {"name": "skill-reviewer", "description": "Review skill quality and descriptions."},
+      {"name": "chrome-extensions", "description": "How to review and ship chrome extensions."}
+    ],
+    "must_include": ["skill-reviewer"],
+    "must_exclude": ["chrome-extensions"]
+  },
+  {
+    "id": "skill-review-orchestrator",
+    "task": "brutally honest review of skill skill-orchestrator2, rate 1-10",
+    "plant": [
+      {"name": "skill-design-principles", "description": "Write and edit skills well."},
+      {"name": "writing-skills", "description": "Create and edit skills."},
+      {"name": "test-driven-development", "description": "Write failing tests first before production code."},
+      {"name": "chrome-extensions", "description": "How to review and ship chrome extensions."}
+    ],
+    "must_include": ["skill-design-principles"],
+    "must_exclude": ["test-driven-development", "chrome-extensions"]
+  },
+  {
+    "id": "docker-deploy",
+    "task": "deploy docker service",
+    "plant": [
+      {"name": "docker-deploy", "description": "Docker deploy workflows."},
+      {"name": "expo-deployment", "description": "Deploy Expo apps to stores and hosting."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions."}
+    ],
+    "must_include": ["docker-deploy"],
+    "must_exclude": ["chrome-extensions", "expo-deployment"]
+  },
+  {
+    "id": "nextjs",
+    "task": "build a nextjs dashboard",
+    "stack": {"nextjs": ["next.config.ts"]},
+    "plant": [
+      {"name": "nextjs-app", "description": "Next.js app router dashboards."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions."}
+    ],
+    "must_include": ["nextjs-app"],
+    "must_exclude": ["chrome-extensions"]
+  },
+  {
+    "id": "terraform",
+    "task": "write terraform for aws vpc",
+    "plant": [
+      {"name": "terraform-aws", "description": "Terraform AWS VPC modules."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions."}
+    ],
+    "must_include": ["terraform-aws"],
+    "must_exclude": ["chrome-extensions"]
+  },
+  {
+    "id": "security-audit",
+    "task": "security audit of the api",
+    "plant": [
+      {"name": "security-audit", "description": "OWASP security audit for APIs."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions."}
+    ],
+    "must_include": ["security-audit"],
+    "must_exclude": ["chrome-extensions"]
+  },
+  {
+    "id": "go-service",
+    "task": "ship go microservice with grpc",
+    "stack": {"go": ["go.mod"]},
+    "plant": [
+      {"name": "go-service", "description": "Go service architecture and grpc."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions."}
+    ],
+    "must_include": ["go-service"],
+    "must_exclude": ["chrome-extensions"]
+  },
+  {
+    "id": "playwright",
+    "task": "playwright e2e for the web app",
+    "plant": [
+      {"name": "playwright-e2e", "description": "Playwright end to end browser tests."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions."}
+    ],
+    "must_include": ["playwright-e2e"],
+    "must_exclude": ["chrome-extensions"]
+  },
+  {
+    "id": "gap-hello",
+    "task": "hello",
+    "plant": [
+      {"name": "chrome-extensions", "description": "Build chrome extensions."}
+    ],
+    "must_include": [],
+    "must_exclude": ["chrome-extensions"],
+    "expect_gap": true
+  },
+  {
+    "id": "next-steps-english",
+    "task": "deciding the next steps for skill-orchestrator2 as product owner and an expert",
+    "stack": {"nextjs": ["next.config.ts"], "github_actions": [".github/workflows"]},
+    "plant": [
+      {"name": "next-forge", "description": "Production Next.js SaaS starter for experts."},
+      {"name": "nextjs", "description": "Next.js app router. Expert Next.js guidance."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions."}
+    ],
+    "must_include": [],
+    "must_exclude": ["next-forge", "nextjs", "chrome-extensions"],
+    "expect_gap": true
+  },
+  {
+    "id": "refine-orchestrator",
+    "task": "refining skill-orchestrator2 as product owner",
+    "stack": {"nextjs": ["next.config.ts"]},
+    "plant": [
+      {"name": "skill-design-principles", "description": "Write and edit skills well."},
+      {"name": "test-driven-development", "description": "Write failing tests first before production code."},
+      {"name": "writing-skills", "description": "Create and edit skills."},
+      {"name": "next-forge", "description": "Production Next.js SaaS starter for experts."},
+      {"name": "nextjs", "description": "Next.js app router. Expert Next.js guidance."}
+    ],
+    "must_include": ["skill-design-principles", "test-driven-development"],
+    "must_exclude": ["next-forge", "nextjs"]
+  },
+  {
+    "id": "postgres",
+    "task": "postgres migration with alembic",
+    "plant": [
+      {"name": "postgres-migrate", "description": "Alembic postgres migrations."},
+      {"name": "chrome-extensions", "description": "Build chrome extensions."}
+    ],
+    "must_include": ["postgres-migrate"],
+    "must_exclude": ["chrome-extensions"]
+  },
+  {
+    "id": "fastapi-service-noise-only",
+    "task": "add login to the FastAPI service",
+    "plant": [
+      {"name": "bigquery-data-transfer-service", "description": "Discovers BigQuery Data Transfer Service configurations."},
+      {"name": "render-web-services", "description": "Configures Render web services and ports."},
+      {"name": "twilio-messaging-services", "description": "Create Twilio Messaging Services for production."},
+      {"name": "vercel-services", "description": "Vercel Services for monorepo backends."}
+    ],
+    "must_include": [],
+    "must_exclude": [
+      "bigquery-data-transfer-service",
+      "render-web-services",
+      "twilio-messaging-services",
+      "vercel-services"
+    ],
+    "expect_gap": true
+  },
+  {
+    "id": "write-noise-only",
+    "task": "write tests for the python api",
+    "plant": [
+      {"name": "gws-docs-write", "description": "Google Docs: Append text to a document."},
+      {"name": "batch-draft-writer", "description": "Drafts multiple email replies in batch."},
+      {"name": "vulnerability-writeup", "description": "Write up vulnerabilities from disclosure notes."},
+      {"name": "run-workflow", "description": "Run a Grok Build workflow script."}
+    ],
+    "must_include": [],
+    "must_exclude": ["gws-docs-write", "batch-draft-writer", "vulnerability-writeup", "run-workflow"],
+    "expect_gap": true
+  },
+  {
+    "id": "skill-review-rate",
+    "task": "brutally honest review of skill skill-reviewer, rate 1-10",
+    "plant": [
+      {"name": "skill-reviewer", "description": "Review skill quality and descriptions."},
+      {"name": "twilio-reliability-patterns", "description": "Handle rate limits, retries, and failures."},
+      {"name": "vercel-firewall", "description": "Rate limiting and WAF rules."}
+    ],
+    "must_include": ["skill-reviewer"],
+    "must_exclude": ["twilio-reliability-patterns", "vercel-firewall"]
+  },
+  {
+    "id": "debug-only-owner",
+    "task": "debug skill-orchestrator2",
+    "plant": [
+      {"name": "systematic-debugging", "description": "Debug bugs and unexpected failures."},
+      {"name": "build-run-debug", "description": "Build, run, and debug macOS apps."}
+    ],
+    "must_include": ["systematic-debugging"],
+    "must_exclude": ["build-run-debug"]
+  },
+  {
+    "id": "security-cluster",
+    "task": "security audit of the api",
+    "plant": [
+      {"name": "security-scan", "description": "OWASP security audit for APIs."},
+      {"name": "security-best-practices", "description": "Security best practices for APIs."},
+      {"name": "deep-security-scan", "description": "Deep security scan of the repository."},
+      {"name": "security-diff-scan", "description": "Security review of a git diff."},
+      {"name": "twilio-security-api-auth", "description": "Twilio API auth security."}
+    ],
+    "must_include": ["security-scan"],
+    "must_exclude": ["twilio-security-api-auth"],
+    "max_must_load": 2
+  }
+]

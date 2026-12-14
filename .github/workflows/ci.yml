@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.9", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run full unit and integration suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Verify CLI compact and load-list-json smoke checks
+        run: |
+          python scripts/discover_skills.py --project "." --home-override tests/fixtures/evidence_catalog --task "debug skill-orchestrator2" --load-list-json
+          python scripts/discover_skills.py --project "." --home-override tests/fixtures/evidence_catalog --task "build a nextjs dashboard" --compact
+
+      - name: Verify cross-platform installer dry-run
+        run: python scripts/install.py --target all --dry-run
+
+      - name: Verify PowerShell installer dry-run on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./install-skill-orchestrator.ps1 -DryRun
+
+      - name: Zero-PII & local path hygiene guard
+        shell: python
+        run: |
+          import subprocess, sys
+          files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          needles = ["C:\\\\Users\\\\singh", "C:/Users/singh", "skill-orchestrator-v2.3", "AppData\\\\Local\\\\Programs"]
+          hits = []
+          for f in files:
+              if f == ".github/workflows/ci.yml":
+                  continue
+              try:
+                  txt = open(f, encoding="utf-8", errors="ignore").read()
+              except OSError:
+                  continue
+              for n in needles:
+                  if n in txt:
+                      hits.append((f, n))
+          if hits:
+              print("PII/local-path leak detected:", hits, file=sys.stderr)
+              sys.exit(1)
+          print(f"Hygiene check passed across {len(files)} tracked files.")

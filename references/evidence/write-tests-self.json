@@ -1,0 +1,17 @@
+{
+  "schema": 5,
+  "gap": false,
+  "hint": null,
+  "paths": [
+    {
+      "name": "test-driven-development",
+      "canonical": "test-driven-development",
+      "skill_md": "{project}/tests/fixtures/evidence_catalog/.gemini/config/skills/test-driven-development/SKILL.md",
+      "score": 22,
+      "why": [
+        "intent:test,tests",
+        "intent-owner"
+      ]
+    }
+  ]
+}

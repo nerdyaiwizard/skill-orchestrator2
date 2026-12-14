@@ -1,0 +1,36 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks/session_start_jit.py"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks/inject_load_list.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "read_file|Read|read|grep|Grep|glob|Glob|run_terminal_command|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks/enforce_load_list.py"
+          }
+        ]
+      }
+    ]
+  }
+}

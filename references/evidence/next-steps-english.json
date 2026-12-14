@@ -1,0 +1,7 @@
+{
+  "schema": 5,
+  "gap": true,
+  "hint": "Write a 5-line micro-spec and consult references/superpowers-and-dispatch.md. Do not mine catalog.skills (compact emits none).",
+  "paths": [],
+  "process_guidance": "Honor Superpowers process order (brainstorming -> writing-plans -> test-driven-development -> systematic-debugging -> requesting-code-review -> verification-before-completion); dispatch structural subagents for multi-file builds (see references/superpowers-and-dispatch.md)."
+}
