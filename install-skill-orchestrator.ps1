@@ -8,7 +8,8 @@ param(
     [switch]$Rollback,
     [switch]$GrokJitProof,
     [switch]$RemoveLegacyOrchestrator,
-    [switch]$WriteGrokConfig
+    [switch]$WriteGrokConfig,
+    [switch]$Verify
 )
 
 Set-StrictMode -Version Latest
@@ -39,6 +40,7 @@ if ($Rollback) { $argsList += "--rollback" }
 if ($GrokJitProof) { $argsList += "--grok-jit-proof" }
 if ($RemoveLegacyOrchestrator) { $argsList += "--remove-legacy-orchestrator" }
 if ($WriteGrokConfig) { $argsList += "--write-grok-config" }
+if ($Verify) { $argsList += "--verify" }
 
 & $exe @argsList
 exit $LASTEXITCODE

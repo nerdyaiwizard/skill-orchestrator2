@@ -17,6 +17,7 @@ from .constants import (
     DESTRUCTIVE_INLINE_RE,
     EVIDENCE_TIMEOUT_SEC,
     RUN_DENYLIST,
+    RUN_INLINE_EVAL_FLAGS,
     RUN_SHELL_WRAPPERS,
     STANDARD_GATES,
 )
@@ -70,6 +71,9 @@ def split_run_command(command: str) -> list[str]:
         raise ValueError(f"Refusing to run denylisted command: {argv[0]}")
     if stem in RUN_SHELL_WRAPPERS or exe in RUN_SHELL_WRAPPERS:
         raise ValueError(f"Refusing shell wrapper in --run: {argv[0]}")
+    for tok in argv[1:]:
+        if tok.lower() in RUN_INLINE_EVAL_FLAGS:
+            raise ValueError(f"Refusing inline eval flag in --run: {tok}")
     if DESTRUCTIVE_INLINE_RE.search(raw):
         raise ValueError("Refusing destructive pattern in --run command")
     return argv

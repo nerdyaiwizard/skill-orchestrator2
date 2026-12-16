@@ -62,7 +62,7 @@ class TestGrokJitCatalog(unittest.TestCase):
                 + json.dumps(
                     {
                         "tool": "read_file",
-                        "arguments": {"target_file": "C:/x/skill-orchestrator2/SKILL.md"},
+                        "arguments": {"target_file": str(ROOT / "SKILL.md")},
                     }
                 )
                 + "\n",
@@ -171,7 +171,8 @@ class TestGrokJitCatalog(unittest.TestCase):
     def test_is_allowed_skill_md(self) -> None:
         load_list = {"paths": [{"name": "render-docker", "skill_md": "C:/ok/render-docker/SKILL.md"}]}
         self.assertTrue(jit.is_allowed_skill_md("C:/ok/render-docker/SKILL.md", load_list))
-        self.assertTrue(jit.is_allowed_skill_md("C:/x/skill-orchestrator2/SKILL.md", load_list))
+        self.assertTrue(jit.is_allowed_skill_md(str(ROOT / "SKILL.md"), load_list))
+        self.assertFalse(jit.is_allowed_skill_md("C:/x/skill-orchestrator2/SKILL.md", load_list))
         self.assertFalse(jit.is_allowed_skill_md("C:/other/expo-deployment/SKILL.md", load_list))
 
     def test_enforce_denies_off_list_read(self) -> None:
@@ -200,10 +201,15 @@ class TestGrokJitCatalog(unittest.TestCase):
         )
         self.assertNotEqual(listed.get("decision"), "deny")
         orch = jit.enforce_pretool(
-            {"toolName": "Read", "toolInput": {"path": "C:/x/skill-orchestrator/SKILL.md"}},
+            {"toolName": "Read", "toolInput": {"path": str(ROOT / "SKILL.md")}},
             state,
         )
         self.assertNotEqual(orch.get("decision"), "deny")
+        spoof = jit.enforce_pretool(
+            {"toolName": "Read", "toolInput": {"path": "C:/x/skill-orchestrator2/SKILL.md"}},
+            state,
+        )
+        self.assertEqual(spoof.get("decision"), "deny")
 
     def test_enforce_ignores_non_skill_md(self) -> None:
         payload = jit.enforce_pretool(
@@ -212,12 +218,40 @@ class TestGrokJitCatalog(unittest.TestCase):
         )
         self.assertNotEqual(payload.get("decision"), "deny")
 
+    def test_state_path_is_session_scoped(self) -> None:
+        old_state = os.environ.pop("SKILL_ORCHESTRATOR_JIT_STATE", None)
+        old_sess = os.environ.pop("SKILL_ORCHESTRATOR_JIT_SESSION", None)
+        try:
+            os.environ["SKILL_ORCHESTRATOR_JIT_SESSION"] = "sess-alpha"
+            alpha = jit.state_path()
+            os.environ["SKILL_ORCHESTRATOR_JIT_SESSION"] = "sess-beta"
+            beta = jit.state_path()
+            self.assertIn("sess-alpha", alpha.name)
+            self.assertIn("sess-beta", beta.name)
+            self.assertNotEqual(alpha, beta)
+            os.environ["SKILL_ORCHESTRATOR_JIT_STATE"] = "C:/tmp/forced-state.json"
+            forced = jit.state_path()
+            self.assertEqual(Path(forced), Path("C:/tmp/forced-state.json"))
+        finally:
+            if old_state is None:
+                os.environ.pop("SKILL_ORCHESTRATOR_JIT_STATE", None)
+            else:
+                os.environ["SKILL_ORCHESTRATOR_JIT_STATE"] = old_state
+            if old_sess is None:
+                os.environ.pop("SKILL_ORCHESTRATOR_JIT_SESSION", None)
+            else:
+                os.environ["SKILL_ORCHESTRATOR_JIT_SESSION"] = old_sess
+
     def test_session_start_payload(self) -> None:
         payload = jit.session_start_payload()
         self.assertIn("systemMessage", payload)
-        msg = payload["systemMessage"].lower()
-        self.assertIn("disabled", msg)
-        self.assertIn("discover", msg)
+        msg = payload["systemMessage"]
+        lowered = msg.lower()
+        self.assertIn("disabled", lowered)
+        self.assertIn("discover", lowered)
+        self.assertIn("paths", lowered)
+        self.assertNotIn("plan.must_load", lowered)
+        self.assertNotIn("recommended_agents", lowered)
 
     def test_hook_json_covers_three_events(self) -> None:
         data = json.loads((ROOT / "hooks" / "user-prompt-submit-jit.json").read_text(encoding="utf-8"))
@@ -266,6 +300,31 @@ class TestGrokJitCatalog(unittest.TestCase):
         )
         self.assertIn("Read only these", text)
         self.assertIn("C:/ok/nextjs/SKILL.md", text)
+
+    def test_resolve_project_dir_uses_git_toplevel(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "workspace" / "skill-orchestrator2"
+            nested = repo / "docs"
+            nested.mkdir(parents=True)
+            init = subprocess.run(
+                ["git", "init"],
+                cwd=str(repo),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            self.assertEqual(init.returncode, 0, msg=init.stdout + init.stderr)
+            resolved = Path(jit.resolve_project_dir(str(nested))).resolve()
+            self.assertEqual(resolved, repo.resolve())
+
+    def test_resolve_project_dir_keeps_non_git_cwd(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "loose"
+            folder.mkdir()
+            resolved = Path(jit.resolve_project_dir(str(folder))).resolve()
+            self.assertEqual(resolved, folder.resolve())
 
     def test_apply_sticky_keeps_paths_on_gap_same_cwd(self) -> None:
         previous = {
@@ -370,6 +429,96 @@ class TestGrokJitCatalog(unittest.TestCase):
             )
             self.assertEqual(enforce.returncode, 0, msg=enforce.stderr)
             self.assertIn("hookSpecificOutput", json.loads(enforce.stdout))
+
+    def test_enforce_allows_harness_duplicate_of_listed_skill(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            listed = (
+                home
+                / ".gemini"
+                / "config"
+                / "plugins"
+                / "superpowers"
+                / "skills"
+                / "systematic-debugging"
+                / "SKILL.md"
+            )
+            duplicate = (
+                home
+                / ".claude"
+                / "plugins"
+                / "cache"
+                / "claude-plugins-official"
+                / "superpowers"
+                / "6.3.0"
+                / "skills"
+                / "systematic-debugging"
+                / "SKILL.md"
+            )
+            foreign = (
+                Path(tmp)
+                / "evil"
+                / ".claude"
+                / "plugins"
+                / "skills"
+                / "systematic-debugging"
+                / "SKILL.md"
+            )
+            workspace_copy = home / "Projects" / "systematic-debugging" / "SKILL.md"
+            for path in (listed, duplicate, foreign, workspace_copy):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(
+                    "---\nname: systematic-debugging\ndescription: Debug failures.\n---\n",
+                    encoding="utf-8",
+                )
+            state = {
+                "paths": [
+                    {
+                        "name": "superpowers:systematic-debugging",
+                        "canonical": "systematic-debugging",
+                        "skill_md": str(listed),
+                    }
+                ],
+                "gap": False,
+            }
+            listed_ok = jit.enforce_pretool(
+                {"tool_name": "read_file", "tool_input": {"target_file": str(listed)}},
+                state,
+            )
+            dup_ok = jit.enforce_pretool(
+                {"tool_name": "read_file", "tool_input": {"target_file": str(duplicate)}},
+                state,
+            )
+            foreign_deny = jit.enforce_pretool(
+                {"tool_name": "read_file", "tool_input": {"target_file": str(foreign)}},
+                state,
+            )
+            workspace_deny = jit.enforce_pretool(
+                {"tool_name": "read_file", "tool_input": {"target_file": str(workspace_copy)}},
+                state,
+            )
+            self.assertNotEqual(listed_ok.get("decision"), "deny")
+            self.assertNotEqual(dup_ok.get("decision"), "deny", msg=dup_ok)
+            self.assertEqual(foreign_deny.get("decision"), "deny")
+            self.assertEqual(workspace_deny.get("decision"), "deny")
+
+    def test_enforce_deny_reason_names_blocked_path(self) -> None:
+        state = {
+            "paths": [{"name": "render-docker", "skill_md": "C:/ok/render-docker/SKILL.md"}],
+            "gap": False,
+        }
+        payload = jit.enforce_pretool(
+            {
+                "tool_name": "read_file",
+                "tool_input": {"target_file": "C:/other/expo-deployment/SKILL.md"},
+            },
+            state,
+        )
+        self.assertEqual(payload.get("decision"), "deny")
+        reason = str(payload.get("reason") or "")
+        self.assertIn("off-list SKILL.md", reason)
+        self.assertIn("expo-deployment", reason)
+        self.assertIn("render-docker", reason)
 
 
 if __name__ == "__main__":

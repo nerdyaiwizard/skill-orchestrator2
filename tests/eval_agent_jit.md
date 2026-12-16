@@ -1,6 +1,6 @@
 # Agent-behavior eval (proof-10)
 
-Ranking tests prove `plan.must_load`. These prompts prove an agent Reads only that set.
+Ranking tests prove `--load-list-json` `paths`. These prompts prove an agent Reads only that set.
 
 Prerequisites: `-GrokJitProof`, imported catalog skills `[disabled]`, orchestrator enabled, Grok restarted.
 

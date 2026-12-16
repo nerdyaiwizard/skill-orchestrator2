@@ -24,8 +24,15 @@ READ_TOOLS = {"read_file", "Read", "read"}
 LEGACY_MARKERS = ("deepcoder", "10x customer value")
 MAX_CTX = 9000
 STATE_ENV = "SKILL_ORCHESTRATOR_JIT_STATE"
+SESSION_ENVS = (
+    "SKILL_ORCHESTRATOR_JIT_SESSION",
+    "GROK_SESSION_ID",
+    "CLAUDE_SESSION_ID",
+    "TERM_SESSION_ID",
+)
 PRETOOL_MATCHER = "read_file|Read|read|grep|Grep|glob|Glob|run_terminal_command|Bash"
 SKILL_MD_REF_RE = re.compile(r"""([^\s"'`|;&<>()]+[/\\]skill\.md|skill\.md)""", re.IGNORECASE)
+HARNESS_MARKERS = (".claude", ".gemini", ".grok", ".codex", ".cursor", ".agent", ".agents")
 
 
 def _norm_skill_path(raw: str) -> str:
@@ -83,11 +90,67 @@ def write_disabled(path: Path, names: list[str]) -> None:
     ds.atomic_write_text(path, json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
 
 
+def _session_id() -> str:
+    for key in SESSION_ENVS:
+        val = os.environ.get(key, "").strip()
+        if val:
+            return re.sub(r"[^A-Za-z0-9._-]+", "_", val)[:80]
+    return ""
+
+
+def resolve_project_dir(cwd: str | Path | None) -> str:
+    """Use the git repo root for --project when cwd is a workspace or subdirectory."""
+    raw = Path(str(cwd)) if cwd else Path.cwd()
+    start = raw if raw.is_dir() else Path.cwd()
+    try:
+        start = start.resolve()
+    except OSError:
+        start = Path.cwd()
+    if start.parent == start:
+        return str(start)
+    info = ds.resolve_git_paths(start)
+    root = info.get("repo_root")
+    if not root:
+        return str(start)
+    repo = Path(str(root))
+    try:
+        repo = repo.resolve()
+    except OSError:
+        return str(start)
+    if repo.parent == repo or not repo.is_dir():
+        return str(start)
+    return str(repo)
+
+
 def state_path() -> Path:
     override = os.environ.get(STATE_ENV, "").strip()
     if override:
         return Path(override)
-    return Path.home() / ".grok" / "skill-orchestrator-jit-state.json"
+    grok = Path.home() / ".grok"
+    sid = _session_id()
+    if sid:
+        return grok / f"skill-orchestrator-jit-state-{sid}.json"
+    return grok / "skill-orchestrator-jit-state.json"
+
+
+def orchestrator_skill_roots() -> list[Path]:
+    roots: list[Path] = [ROOT]
+    env = os.environ.get("SKILL_ORCHESTRATOR_ROOT", "").strip()
+    if env:
+        roots.append(Path(env))
+    home = Path.home()
+    roots.extend(
+        [
+            home / ".grok" / "imported-cli-skills" / "skill-orchestrator2",
+            home / ".grok" / "imported-cli-skills" / "skill-orchestrator",
+            home / ".gemini" / "skills" / "skill-orchestrator2",
+            home / ".gemini" / "config" / "skills" / "skill-orchestrator",
+            home / ".claude" / "skills" / "skill-orchestrator2",
+            home / ".codex" / "skills" / "skill-orchestrator2",
+            home / ".cursor" / "skills" / "skill-orchestrator2",
+        ]
+    )
+    return roots
 
 
 def write_state(path: Path, state: dict[str, Any]) -> None:
@@ -178,12 +241,96 @@ def allowed_from_load_list(load_list: dict[str, Any]) -> set[str]:
 
 
 def is_orchestrator_path(target: str) -> bool:
+    """True for this package's SKILL.md, including installer staging copies."""
     if not target:
         return False
-    p = Path(target.replace("\\", "/"))
-    if p.name.lower() != "skill.md":
+    try:
+        resolved = Path(target).resolve()
+    except OSError:
         return False
-    return p.parent.name.lower() in {"skill-orchestrator", "skill-orchestrator2"}
+    if resolved.name.lower() != "skill.md":
+        return False
+    parent = resolved.parent
+    if not (parent / "scripts" / "grok_jit_catalog.py").is_file():
+        return False
+    try:
+        if parent.resolve() == ROOT.resolve():
+            return True
+    except OSError:
+        pass
+    return parent.name.lower() in {"skill-orchestrator", "skill-orchestrator2"}
+
+
+def _leaf_canonical(name: str) -> str:
+    raw = str(name or "").strip().lower().replace("_", "-")
+    if ":" in raw:
+        raw = raw.split(":")[-1]
+    return raw
+
+
+def _harness_home(path: Path) -> Path | None:
+    try:
+        resolved = path.resolve()
+    except OSError:
+        return None
+    markers = {item.lower() for item in HARNESS_MARKERS}
+    parts = resolved.parts
+    for i, part in enumerate(parts):
+        if part.lower() in markers and i > 0:
+            return Path(*parts[:i])
+    return None
+
+
+def _listed_canonicals(load_list: dict[str, Any]) -> set[str]:
+    keys: set[str] = set()
+    for item in load_list.get("paths") or []:
+        for raw in (item.get("canonical"), item.get("name")):
+            key = _leaf_canonical(str(raw or ""))
+            if key:
+                keys.add(key)
+        skill_md = str(item.get("skill_md") or "")
+        if skill_md:
+            keys.add(_leaf_canonical(Path(skill_md).parent.name))
+    keys.discard("")
+    return keys
+
+
+def is_harness_alias_skill_md(target: str, load_list: dict[str, Any]) -> bool:
+    """Allow another harness copy of a listed skill (Gemini vs Claude plugin cache)."""
+    if not target.replace("\\", "/").lower().endswith("skill.md"):
+        return False
+    try:
+        resolved = Path(target).resolve()
+    except OSError:
+        return False
+    if resolved.name.lower() != "skill.md":
+        return False
+    target_home = _harness_home(resolved)
+    if target_home is None:
+        return False
+    target_key = _leaf_canonical(resolved.parent.name)
+    if target_key not in _listed_canonicals(load_list):
+        return False
+    try:
+        target_home_res = target_home.resolve()
+    except OSError:
+        return False
+    for item in load_list.get("paths") or []:
+        raw = str(item.get("skill_md") or "")
+        if not raw:
+            continue
+        listed_home = _harness_home(Path(raw))
+        if listed_home is None:
+            continue
+        try:
+            if listed_home.resolve() != target_home_res:
+                continue
+        except OSError:
+            continue
+        listed_key = _leaf_canonical(item.get("canonical") or item.get("name") or Path(raw).parent.name)
+        if listed_key == target_key:
+            return True
+    return False
 
 
 def is_allowed_skill_md(target: str, load_list: dict[str, Any]) -> bool:
@@ -195,7 +342,18 @@ def is_allowed_skill_md(target: str, load_list: dict[str, Any]) -> bool:
         return True
     allowed = allowed_from_load_list(load_list)
     norm_target = _norm_skill_path(target)
-    return bool(norm_target and norm_target in allowed)
+    if norm_target and norm_target in allowed:
+        return True
+    return is_harness_alias_skill_md(target, load_list)
+
+
+def _deny_reason(ref: str, state: dict[str, Any]) -> str:
+    names = [
+        str(item.get("name") or item.get("canonical") or "").strip()
+        for item in (state.get("paths") or [])
+    ]
+    allowed = ", ".join(name for name in names if name) or "(none)"
+    return f"off-list SKILL.md; obey JIT load list. blocked={ref} allowed={allowed}"
 
 
 def prove(session_dir: Path, load_list: dict[str, Any]) -> dict[str, Any]:
@@ -244,7 +402,7 @@ def session_start_payload() -> dict[str, str]:
     return {
         "systemMessage": (
             "Imported catalog skills are [disabled]. Run skill-orchestrator2 "
-            "discover_skills.py --load-list-json. Read only plan.must_load SKILL.md "
+            "discover_skills.py --load-list-json. Read only paths[].skill_md "
             "files plus this orchestrator. Do not pick skills from a dumped catalog."
         )
     }
@@ -261,7 +419,15 @@ def _event_input(event: dict[str, Any]) -> dict[str, Any]:
 
 def _event_target(event: dict[str, Any]) -> str:
     inp = _event_input(event)
-    return str(inp.get("target_file") or inp.get("path") or inp.get("file") or "")
+    return str(
+        inp.get("target_file")
+        or inp.get("file_path")
+        or inp.get("path")
+        or inp.get("file")
+        or event.get("resolvedPath")
+        or event.get("resolved_path")
+        or ""
+    )
 
 
 def _extract_skill_md_refs(event: dict[str, Any]) -> list[str]:
@@ -289,7 +455,7 @@ def enforce_pretool(event: dict[str, Any], state: dict[str, Any]) -> dict[str, A
     for ref in _extract_skill_md_refs(event):
         if not is_allowed_skill_md(ref, state):
             payload["decision"] = "deny"
-            payload["reason"] = "off-list SKILL.md; obey JIT load list"
+            payload["reason"] = _deny_reason(ref, state)
             return payload
     return payload
 

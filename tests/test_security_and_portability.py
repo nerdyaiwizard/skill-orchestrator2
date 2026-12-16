@@ -187,6 +187,8 @@ class TestSecurityAndPortability(unittest.TestCase):
             'powershell -Command "Get-ChildItem"',
             'pwsh -c "Write-Output ok"',
             'python -c "import shutil; shutil.rmtree(\'x\')"',
+            'python -c "print(1)"',
+            'node -e "console.log(1)"',
         ):
             with self.subTest(cmd=bad):
                 with self.assertRaises(ValueError):
@@ -194,6 +196,30 @@ class TestSecurityAndPortability(unittest.TestCase):
 
         argv = ds.split_run_command("python -m unittest discover -s tests -q")
         self.assertEqual(argv[:3], ["python", "-m", "unittest"])
+
+    def test_debug_load_list_prompt_does_not_select_task_list_recipe(self) -> None:
+        skills_dir = self.home_dir / ".gemini" / "config" / "skills"
+        write_skill(skills_dir, "systematic-debugging", "Debug bugs, crashes, and unexpected failures.")
+        write_skill(
+            self.project_dir / ".agent" / "skills",
+            "recipe-create-task-list",
+            "Set up a new Google Tasks list with initial tasks.",
+        )
+        task = (
+            "debug : read_file blocked by global/skill-orchestrator-jit: "
+            "off-list SKILL.md; obey JIT load list"
+        )
+        cat = ds.discover_skills(
+            project_dir=self.project_dir,
+            home_dir=self.home_dir,
+            skill_root=ROOT_DIR,
+            detected_stack={},
+            task_text=task,
+            include_external=True,
+        )
+        names = [item["name"] for item in ds.select_plan(cat["skills"], task_text=task)["must_load"]]
+        self.assertIn("systematic-debugging", names)
+        self.assertNotIn("recipe-create-task-list", names)
 
 
 if __name__ == "__main__":

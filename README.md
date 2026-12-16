@@ -35,6 +35,8 @@ flowchart TB
 
 ---
 
+Operator how-to: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
+
 ## Quickstart
 
 ### Cross-Platform Install (macOS, Linux, Windows)
@@ -68,10 +70,10 @@ python3 scripts/install.py --target all --grok-jit-proof --remove-legacy-orchest
 python scripts/discover_skills.py --project "." --task "build a nextjs app with playwright e2e" --load-list-json
 ```
 
-Returns `schema: 5` JSON containing `gap`, `hint` (if `gap: true`), `paths` (max 8 `SKILL.md` files with `canonical` name, `score`, and `why`), optional `agents` (`recommended_agents`), and `process_guidance` when structural/fallback guidance applies.
+Returns `schema: 5` JSON containing `gap`, `hint` (if `gap: true`), `paths` (max 8 `SKILL.md` files with `canonical` name, `score`, `why`, `trust`, and `security_flags`), optional `agents`, and `process_guidance` when structural/fallback guidance applies.
 
-- Read **only** the `paths[].skill_md` files returned.
-- Compact mode (default when `--load-list-json` is omitted) leaves `catalog.skills: []` intentionally, scopes `security_alerts` to plan skills, and labels `mcp_servers` with `{source: "config_files", names: [...]}` (never reading env secrets).
+- Read **only** the `paths[].skill_md` files returned. Inspect `paths[].trust` and `paths[].security_flags` before running bundled scripts.
+- Compact mode (default when `--load-list-json` is omitted) leaves `catalog.skills: []` intentionally, scopes `security_alerts` to plan skills that have high-signal flags, and labels `mcp_servers` with `{source: "config_files", names: [...]}` (never reading env secrets).
 - Discovery caches parsed metadata in your user OS cache directory (`$LOCALAPPDATA/skill-orchestrator2` on Windows, `~/.cache/skill-orchestrator2` on POSIX) so **read-only discovery never dirties clean git repositories**.
 
 ### 2. Tier 2 State Ledger & Evidence-Gated Verification
@@ -103,7 +105,7 @@ Discovers and deduplicates across (highest to lowest precedence):
 ## Security & Trust Model
 
 - **Trust Tiers:** Only Antigravity builtins are `trusted:global`; workspace, cross-CLI, manifest, and plugin skills are scanned for prompt-injection overrides, secret exfiltration, destructive shell commands, encoded shell execution, and opaque binaries.
-- **Path Sandboxing:** `skills.json` paths and symlinked skill trees are confined within `home`, `project`, or `repo_root` with `realpath` cycle detection.
+- **Discovery walks:** Symlinked skill/agent trees and `skills.json` paths are catalogued wherever they resolve. `realpath` cycle detection still stops loops. Untrusted skills are scanned (64KiB per file), not dropped.
 - **Grok JIT Proof (`proof-10` vs `host-10`):** When `--grok-jit-proof` is enabled, `PreToolUse` enforces closed `SKILL.md` reads across `read_file`/`Read`/`grep`/`glob`/`Bash`/`run_terminal_command` using strict parent and resolved-path checks. Native catalog omission (`host-10`) depends on the host runtime injector (`references/harness-jit.md`).
 
 ---
@@ -124,7 +126,7 @@ skill-orchestrator2/
 ├── hooks/                            # SessionStart, UserPromptSubmit, PreToolUse hooks
 ├── references/                       # Protocol, Superpowers/dispatch guide, eval gates, evidence
 ├── templates/AGENTS.global.md        # Optional global policy snippet
-└── tests/                            # 94+ unit, ranking, JIT, security & portability tests
+└── tests/                            # 110 unit, ranking, JIT, security & portability tests
 ```
 
 ---
@@ -142,7 +144,7 @@ python scripts/record_usage_evidence.py
 SKILL_ORCHESTRATOR_LIVE_TESTS=1 python -m unittest tests.test_usage_evidence -v
 ```
 
-Latest verified run: **94 tests passed in 7.180s** (`exit 0`).
+Latest verified run: **110 tests passed in 12.736s** (`exit 0`).
 
 ## License
 

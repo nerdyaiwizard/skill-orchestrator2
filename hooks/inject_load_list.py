@@ -37,7 +37,7 @@ def main() -> int:
         event = {}
     prompt = extract_prompt(event)
     cwd = event.get("cwd") or event.get("workspace_root") or str(Path.cwd())
-    project = cwd if Path(str(cwd)).is_dir() else str(Path.cwd())
+    project = jit.resolve_project_dir(cwd)
     listing = {"gap": True, "paths": [], "hint": "Write a 5-line micro-spec."}
     if prompt and DISCOVER.is_file():
         proc = subprocess.run(

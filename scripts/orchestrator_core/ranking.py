@@ -12,8 +12,8 @@ from .constants import (
     ALIAS_PLUGIN_NAMESPACES,
     ALIAS_SUFFIXES,
     CLUSTER_CAP,
+    CODE_REVIEW_TASK_RE,
     COMPACT_AGENT_CAP,
-    COMPACT_FLAGGED_EXTRA_CAP,
     COMPACT_SCHEMA_VERSION,
     COMPACT_SKILL_CAP,
     DOMAIN_NAME_MARKERS,
@@ -24,6 +24,7 @@ from .constants import (
     HIGH_SIGNAL_SECURITY_FLAGS,
     INTENT_OWNERS,
     INTENT_TOKENS,
+    INVOKE_PREFIX_RE,
     NAME_STEM_SUFFIXES,
     NEXTJS_TASK_RE,
     PLAN_MAX_PER_PREFIX,
@@ -116,14 +117,24 @@ def keyword_matches(keyword: str, text: str) -> bool:
     return re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", text) is not None
 
 
+def strip_self_skill_mentions(task_text: str) -> str:
+    """Drop product-name hits so slash-command reviews are not skill-authoring."""
+    text = task_text or ""
+    text = re.sub(r"/skill[-_]?orchestrator2?\b", " ", text, flags=re.IGNORECASE)
+    return SELF_TASK_RE.sub(" ", text)
+
+
 def is_review_authoring_task(task_text: str) -> bool:
-    return bool(SKILL_AUTHORING_RE.search(task_text or ""))
+    return bool(SKILL_AUTHORING_RE.search(strip_self_skill_mentions(task_text)))
 
 
 def is_self_meta_task(task_text: str) -> bool:
-    if not SELF_TASK_RE.search(task_text or ""):
+    text = (task_text or "").strip()
+    remainder = INVOKE_PREFIX_RE.sub("", text, count=1)
+    haystack = remainder if remainder != text else text
+    if not SELF_TASK_RE.search(haystack):
         return False
-    tokens = tokenize(task_text) | raw_words(task_text)
+    tokens = tokenize(haystack) | raw_words(haystack)
     intent = expand_intent(INTENT_TOKENS.intersection(tokens))
     if intent & set(INTENT_OWNERS):
         return False
@@ -136,6 +147,8 @@ def weak_tokens_for_task(task_text: str) -> set[str]:
         weak.discard("rate")
     if NEXTJS_TASK_RE.search(task_text or ""):
         weak.discard("next")
+    if CODE_REVIEW_TASK_RE.search(task_text or "") and not is_review_authoring_task(task_text):
+        weak.discard("review")
     return weak
 
 
@@ -223,10 +236,14 @@ def expand_intent(intent: set[str]) -> set[str]:
     return intent | extra
 
 
-def is_distinctive_name_stem(part: str, task_tok: str) -> bool:
-    if part in GENERIC_NAME_FRAGMENTS or task_tok in GENERIC_NAME_FRAGMENTS:
+def is_distinctive_name_stem(part: str, task_tok: str, weak: set[str] | None = None) -> bool:
+    blocked = WEAK_TASK_TOKENS if weak is None else weak
+    generic = GENERIC_NAME_FRAGMENTS
+    if weak is not None:
+        generic = GENERIC_NAME_FRAGMENTS - (WEAK_TASK_TOKENS - weak)
+    if part in generic or task_tok in generic:
         return False
-    if part in WEAK_TASK_TOKENS or task_tok in WEAK_TASK_TOKENS:
+    if part in blocked or task_tok in blocked:
         return False
     if len(part) < 4 or len(task_tok) < 4:
         return False
@@ -497,7 +514,7 @@ def score_skill(
                     part
                     for part in name_parts
                     for tt in task_tokens
-                    if is_distinctive_name_stem(part, tt)
+                    if is_distinctive_name_stem(part, tt, weak)
                 }
             )
             if stems:
@@ -529,7 +546,7 @@ def score_skill(
             kw
             for kw in bundle["skill_keywords"]
             if keyword_matches(kw, haystack_text)
-            and (kw in task_tokens or any(is_distinctive_name_stem(kw, tt) for tt in task_tokens))
+            and (kw in task_tokens or any(is_distinctive_name_stem(kw, tt, weak) for tt in task_tokens))
         ]
         if kw_hits:
             score += bundle["boost"]
@@ -555,16 +572,20 @@ def score_skill(
     elif is_self_meta_task(task_text) and key in SELF_META_KEYS:
         score += 12
         reasons.append("phrase:self-meta")
+    elif (
+        CODE_REVIEW_TASK_RE.search(task_text or "")
+        and key not in SKILL_AUTHORING_KEYS
+        and any(part in {"review", "reviewer", "reviews"} for part in re.split(r"[-_:]+", bare_name) if part)
+    ):
+        score += 12
+        reasons.append("phrase:code-review")
 
-    extra_parts: list[str] = []
-    for part in [p for p in re.split(r"[-_:]+", bare_name) if p]:
-        if part in task_tokens or part in weak:
-            continue
-        if part in GENERIC_NAME_FRAGMENTS or part in GENERIC_NAME_QUALIFIERS or part in INTENT_TOKENS:
-            continue
-        if part not in DOMAIN_NAME_MARKERS:
-            continue
-        extra_parts.append(part)
+    extra_parts = extra_name_parts(record["name"], task_tokens)
+    review_task = bool(CODE_REVIEW_TASK_RE.search(task_text or "")) and not is_review_authoring_task(task_text)
+    if review_task:
+        extra_parts = [part for part in extra_parts if part not in {"agent", "code"}]
+    else:
+        extra_parts = [part for part in extra_parts if part in DOMAIN_NAME_MARKERS]
     if extra_parts and score > 0:
         penalty = 10 * len(extra_parts)
         score = max(0, score - penalty)
@@ -601,7 +622,14 @@ def why_is_strong(why: list[str]) -> bool:
     joined = " ".join(why)
     if any(
         tag in joined
-        for tag in ("name-match:", "name-stem:", "intent:", "phrase:skill-authoring", "phrase:self-meta")
+        for tag in (
+            "name-match:",
+            "name-stem:",
+            "intent:",
+            "phrase:skill-authoring",
+            "phrase:self-meta",
+            "phrase:code-review",
+        )
     ):
         return True
     for item in why:
@@ -735,6 +763,8 @@ def select_plan(
             "phase": classify_phase(record),
             "score": record.get("relevance_score", 0),
             "why": record.get("matched_reasons") or [],
+            "trust": record.get("trust") or "",
+            "security_flags": list(record.get("security_flags") or []),
         }
 
     is_structural = bool(STRUCTURAL_TASK_RE.search(task_text or ""))
@@ -752,6 +782,14 @@ def select_plan(
     }
 
 
+def _high_signal_flags(flags: list[Any] | None) -> bool:
+    for flag in flags or []:
+        text = str(flag)
+        if any(signal in text for signal in HIGH_SIGNAL_SECURITY_FLAGS):
+            return True
+    return False
+
+
 def emit_load_list(
     skills: list[dict[str, Any]],
     task_text: str = "",
@@ -765,6 +803,8 @@ def emit_load_list(
             "skill_md": item.get("skill_md") or "",
             "score": item.get("score", 0),
             "why": (item.get("why") or [])[:4],
+            "trust": item.get("trust") or "",
+            "security_flags": list(item.get("security_flags") or []),
         }
         for item in plan["must_load"]
     ]
@@ -834,39 +874,15 @@ def compact_payload(
 
     skill_total = len(compact_skills)
     flagged_omitted = 0
-    security_alerts: list[dict[str, Any]] = []
     if not full_catalog:
-        def is_high_signal_flagged(item: dict[str, Any]) -> bool:
-            flags = item.get("security_flags") or []
-            for flag in flags:
-                text = str(flag)
-                if any(signal in text for signal in HIGH_SIGNAL_SECURITY_FLAGS):
-                    return True
-            return False
-
         scored = [s for s in compact_skills if int(s.get("score") or 0) > 0]
         pruned = scored[:COMPACT_SKILL_CAP]
         kept_names = {item["name"] for item in pruned}
         telemetry_skill_count = len(pruned)
-        alerts = 0
-        for item in compact_skills:
-            if not is_high_signal_flagged(item) or item["name"] in kept_names:
-                continue
-            if alerts >= COMPACT_FLAGGED_EXTRA_CAP:
-                flagged_omitted += 1
-                continue
-            security_alerts.append(
-                {
-                    "name": item["name"],
-                    "flags": item.get("security_flags") or [],
-                    "skill_md": redact_path(str(item.get("skill_md") or ""), home, project_root),
-                }
-            )
-            alerts += 1
-        flagged_omitted += sum(
+        flagged_omitted = sum(
             1
             for s in compact_skills
-            if s.get("security_flags") and s["name"] not in kept_names and not is_high_signal_flagged(s)
+            if s.get("security_flags") and s["name"] not in kept_names
         )
         compact_skills = []
 
@@ -901,9 +917,25 @@ def compact_payload(
         if agent.get("agent_md"):
             agent["agent_md"] = redact_path(str(agent["agent_md"]), home, project_root)
 
-    if not full_catalog:
-        plan_names = {item["name"] for item in plan["must_load"]} | {item["name"] for item in plan["phase_load"]}
-        security_alerts = [alert for alert in security_alerts if alert.get("name") in plan_names]
+    security_alerts: list[dict[str, Any]] = []
+    seen_alert_names: set[str] = set()
+    for bucket in ("must_load", "phase_load"):
+        for item in plan[bucket]:
+            flags = list(item.get("security_flags") or [])
+            if not _high_signal_flags(flags):
+                continue
+            name = item["name"]
+            if name in seen_alert_names:
+                continue
+            seen_alert_names.add(name)
+            security_alerts.append(
+                {
+                    "name": name,
+                    "flags": flags,
+                    "skill_md": str(item.get("skill_md") or ""),
+                    "trust": item.get("trust") or "",
+                }
+            )
 
     if full_catalog:
         emitted_skill_count = len(compact_skills)

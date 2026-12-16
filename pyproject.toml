@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skill-orchestrator2"
-version = "3.0.0"
+version = "3.0.1"
 description = "Zero-dependency multi-harness skill & agent orchestrator with JIT closed load lists, Superpowers routing, security scanning, and verified execution gates."
 readme = "README.md"
 requires-python = ">=3.9"

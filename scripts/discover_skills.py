@@ -79,7 +79,7 @@ def main() -> int:
         help="Command to execute for --mark-gate pass|fail (no shell). Required for pass/fail. cwd is --project.",
     )
     parser.add_argument("--no-cache", action="store_true", help="Skip the skill-record mtime cache.")
-    parser.add_argument("--load-list", action="store_true", help="Print absolute SKILL.md paths for plan.must_load.")
+    parser.add_argument("--load-list", action="store_true", help="Print absolute SKILL.md paths from paths[].")
     parser.add_argument(
         "--load-list-json",
         action="store_true",

@@ -2,6 +2,8 @@
 
 Canonical skill name: `skill-orchestrator2` (legacy alias: `skill-orchestrator`). Never load either as a worker skill.
 
+Full operator guide: [`docs/USER_GUIDE.md`](../docs/USER_GUIDE.md).
+
 Evidence for every path/gap claim: `references/evidence/index.json` (refresh portable fixture evidence with `python scripts/record_usage_evidence.py`, or local machine evidence with `--live`). `tests/test_usage_evidence.py` re-runs the portable commands and fails on drift.
 
 ## When to invoke
@@ -43,6 +45,7 @@ Filesystem roots (`/` or `C:\`) are not projects: fingerprinting skips root walk
 bash ./install.sh --target all --grok-jit-proof
 # Or directly via Python 3.9+ on any OS
 python scripts/install.py --target all --grok-jit-proof
+python scripts/install.py --target all --verify
 ```
 
 ```powershell

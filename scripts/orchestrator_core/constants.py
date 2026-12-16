@@ -172,6 +172,8 @@ RUN_SHELL_WRAPPERS = {
     "cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh", "pwsh.exe",
 }
 
+RUN_INLINE_EVAL_FLAGS = {"-c", "-e"}
+
 DESTRUCTIVE_INLINE_RE = re.compile(
     r"(shutil\.rmtree|os\.remove|os\.unlink|subprocess\.|os\.system|rm\s+-rf|Remove-Item\b)",
     re.IGNORECASE,
@@ -191,12 +193,14 @@ WEAK_TASK_TOKENS = {
     "tool", "tools", "docs", "doc", "guide", "helper", "task", "work", "api",
     "rate", "rating", "score", "honest", "brutal",
     "next", "step", "steps", "expert", "owner", "role",
+    "list", "load",
 }
 
 GENERIC_NAME_FRAGMENTS = {
     "service", "services", "write", "writer", "writers", "writeup", "writing",
     "docs", "doc", "helper", "tool", "tools", "app", "data", "system", "task",
     "work", "guide", "api", "test", "tests", "review",
+    "list", "load",
 }
 
 NAME_STEM_SUFFIXES = ("s", "es", "ed", "er", "ers", "ing", "ging", "ment", "up", "ication")
@@ -271,6 +275,10 @@ SKILL_AUTHORING_RE = re.compile(
 )
 
 SELF_TASK_RE = re.compile(r"\bskill[-_]?orchestrator2?\b", re.IGNORECASE)
+INVOKE_PREFIX_RE = re.compile(
+    r"^[\s/]*skill[-_]?orchestrator2?\b[:\s-]*",
+    re.IGNORECASE,
+)
 SELF_META_KEYS = SKILL_AUTHORING_KEYS | {"test-driven-development"}
 
 STACK_GENERIC_TOKENS = {
@@ -280,6 +288,11 @@ STACK_GENERIC_TOKENS = {
 
 RATE_LIMIT_RE = re.compile(r"\brate[\s-]?limit|\b429\b", re.IGNORECASE)
 NEXTJS_TASK_RE = re.compile(r"\bnext(?:\.js|js|\s+app|\s+project)\b", re.IGNORECASE)
+CODE_REVIEW_TASK_RE = re.compile(
+    r"\breview(?:ing|er|s)?\b.{0,48}\b(?:repo(?:sitory)?|codebase|code|pull[ -]?request|\bpr\b|diff|branch)\b|"
+    r"\b(?:repo(?:sitory)?|codebase|pull[ -]?request|\bpr\b|diff|branch)\b.{0,48}\breview",
+    re.IGNORECASE,
+)
 STRUCTURAL_TASK_RE = re.compile(
     r"\b(architect|architecture|refactor|greenfield|scaffold|monorepo|migration|multi-service|end-to-end)\b",
     re.IGNORECASE,

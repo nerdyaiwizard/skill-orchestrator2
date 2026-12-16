@@ -6,7 +6,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $discover = Join-Path $PSScriptRoot "discover_skills.py"
-$raw = & $Python $discover --project $Project --task $Task --load-list-json
+$raw = (& $Python $discover --project $Project --task $Task --load-list-json | Out-String)
 if ($LASTEXITCODE -ne 0) {
     throw "discover_skills.py failed (exit $LASTEXITCODE)"
 }

@@ -2,6 +2,23 @@
 
 All notable changes to `skill-orchestrator2` are documented here.
 
+## [Unreleased]
+
+## [3.0.1] - 2026-12-16
+
+- Repo/code reviews penalize extra name stems (`instagrow`, `recipe`, `meet`) so Instagrow recovery and Google Meet attendance skills drop out of the closed list. `agent` and `code` stay generic qualifiers so `review-agent` / `code-reviewer` remain fallbacks.
+- Live-shaped and eval-corpus cases cover `/skill-orchestrator2 review full repo` and product-owner “end to end review of the repo”.
+- `install.py --verify` SHA-256s each `--target` dest and Grok hook `.py` files against the checkout, and warns when other harness copies exist but were skipped.
+- Grok JIT `--project` is the git repo root of the event cwd, not a parent workspace folder.
+- Grok JIT `read_file` of a listed skill no longer denies a second harness copy (Claude plugin cache vs Gemini). Deny reasons now name the blocked path and allowed skills because Grok drops `additionalContext` on deny. Tokens `list` and `load` are weak so "JIT load list" does not select `recipe-create-task-list`.
+- Added `docs/USER_GUIDE.md` (operator how-to) and linked it from `SKILL.md`, `README.md`, and `references/usage.md`.
+- Slash-command and product-name reviews (`/skill-orchestrator2 review full repo`) no longer match skill-authoring ranking.
+- Agent default contract is `paths` / `agents` from `--load-list-json`; SessionStart, `SKILL.md`, protocol, and `AGENTS.global.md` no longer say `plan.must_load`.
+- `--load-list-json` and compact plan entries now include `trust` and `security_flags`; compact `security_alerts` lists high-signal flags on plan skills.
+- Discovery catalogs every skill it finds, including symlink targets and `skills.json` paths outside home/project/repo. Cycle detection remains. Untrusted scans still cap at 64KiB per file.
+- Grok JIT state is session-scoped (`SKILL_ORCHESTRATOR_JIT_SESSION` / host session env). Orchestrator `SKILL.md` is identified by `scripts/grok_jit_catalog.py` so installer staging copies are allowed; a folder merely named `skill-orchestrator2` is not.
+- `--run` refuses `-c` / `-e` inline eval flags. `--rollback` restores each `--target`. `load-skills.ps1` joins pretty-printed JSON for PowerShell 5.1.
+
 ## [3.0.0] - 2026-12-14
 
 ### Consolidated & Added

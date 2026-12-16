@@ -102,7 +102,8 @@ def scan_skill_security(skill_dir: Path, skill_md_content: str, trust: str) -> l
     scanned = 0
     truncated = False
     for label_prefix, scan_root in scan_roots:
-        if truncated:
+        if scanned >= MAX_SCRIPT_SCAN_FILES:
+            truncated = True
             break
         files: list[Path]
         if scan_root.is_file():
@@ -133,7 +134,8 @@ def scan_skill_security(skill_dir: Path, skill_md_content: str, trust: str) -> l
 
             try:
                 size = fpath.stat().st_size
-                raw_bytes = fpath.read_bytes()[:MAX_SCRIPT_SCAN_BYTES]
+                with fpath.open("rb") as fh:
+                    raw_bytes = fh.read(MAX_SCRIPT_SCAN_BYTES)
             except OSError:
                 continue
             scanned += 1

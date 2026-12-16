@@ -14,6 +14,7 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 SOURCE_ROOT = Path(__file__).resolve().parent.parent
 if str(SOURCE_ROOT / "scripts") not in sys.path:
@@ -24,6 +25,12 @@ import grok_jit_catalog as jit  # noqa: E402
 
 SKIP_COPY_DIRS = {".git", ".agent-state", "__pycache__", ".pytest_cache", ".mypy_cache", ".backups"}
 SKIP_COPY_FILES = {".DS_Store", "Thumbs.db", "Desktop.ini"}
+HOOK_PY_FILES = (
+    "inject_load_list.py",
+    "enforce_load_list.py",
+    "session_start_jit.py",
+    "jit_path.py",
+)
 
 
 def collect_deploy_files(root: Path) -> list[str]:
@@ -125,6 +132,93 @@ def wire_global_agents(agents_path: Path, template_path: Path) -> str:
     return action
 
 
+def compare_trees(source: Path, dest: Path) -> dict[str, Any]:
+    wanted = collect_deploy_files(source)
+    dest_files = collect_deploy_files(dest) if dest.is_dir() else []
+    wanted_set = set(wanted)
+    dest_set = set(dest_files)
+    missing = sorted(wanted_set - dest_set)
+    extra = sorted(dest_set - wanted_set)
+    mismatched: list[str] = []
+    for rel in wanted:
+        src = source / rel
+        dst = dest / rel
+        if src.is_file() and dst.is_file() and sha256_file(src) != sha256_file(dst):
+            mismatched.append(rel)
+    return {
+        "missing": missing,
+        "extra": extra,
+        "mismatched": mismatched,
+        "ok": dest.is_dir() and not missing and not mismatched,
+    }
+
+
+def compare_hooks(source: Path, home: Path) -> dict[str, Any]:
+    hooks_src = source / "hooks"
+    hooks_dst = home / ".grok" / "hooks"
+    missing: list[str] = []
+    mismatched: list[str] = []
+    present = hooks_dst.is_dir()
+    for name in HOOK_PY_FILES:
+        src = hooks_src / name
+        dst = hooks_dst / name
+        if not dst.is_file():
+            missing.append(name)
+        elif src.is_file() and sha256_file(src) != sha256_file(dst):
+            mismatched.append(name)
+    return {
+        "present": present,
+        "missing": missing,
+        "mismatched": mismatched,
+        "ok": present and not missing and not mismatched,
+    }
+
+
+def unselected_existing_dests(target_arg: str, home: Path) -> list[dict[str, str]]:
+    selected = {p.resolve() for _, p in resolve_targets(target_arg, home)}
+    skipped: list[dict[str, str]] = []
+    for label, path in resolve_targets("all", home):
+        if path.resolve() in selected:
+            continue
+        if (path / "SKILL.md").is_file():
+            skipped.append(
+                {
+                    "label": label,
+                    "path": str(path),
+                    "warning": "exists but skipped by --target",
+                }
+            )
+    return skipped
+
+
+def verify_install(target_arg: str, home: Path, source: Path | None = None) -> dict[str, Any]:
+    src = source or SOURCE_ROOT
+    dests: list[dict[str, Any]] = []
+    all_ok = True
+    grok_selected = False
+    for label, dest in resolve_targets(target_arg, home):
+        if label == "grok-imported":
+            grok_selected = True
+        cmp = compare_trees(src, dest)
+        cmp["label"] = label
+        cmp["path"] = str(dest)
+        dests.append(cmp)
+        if not cmp["ok"]:
+            all_ok = False
+    hooks = compare_hooks(src, home)
+    if grok_selected or hooks["present"]:
+        if not hooks["ok"]:
+            all_ok = False
+    skipped = unselected_existing_dests(target_arg, home)
+    return {
+        "status": "ok" if all_ok else "drift",
+        "ok": all_ok,
+        "dests": dests,
+        "hooks": hooks,
+        "skipped": skipped,
+    }
+
+
 def rollback_target(target: Path, backup_root: Path, dry_run: bool) -> dict[str, str]:
     if not backup_root.is_dir():
         raise FileNotFoundError(f"No backup directory found at {backup_root}")
@@ -149,21 +243,46 @@ def main() -> int:
     parser.add_argument("--home", default=str(Path.home()), help="Override home directory (for testing).")
     parser.add_argument("--dry-run", action="store_true", help="Stage, test, and verify hashes without editing targets.")
     parser.add_argument("--skip-tests", action="store_true", help="Skip unit tests before install.")
-    parser.add_argument("--rollback", action="store_true", help="Restore latest Antigravity backup.")
+    parser.add_argument(
+        "--rollback",
+        action="store_true",
+        help="Restore the latest backup for each --target destination.",
+    )
     parser.add_argument("--wire-global-agents", action="store_true", help="Inject policy block into ~/.gemini/AGENTS.md.")
     parser.add_argument("--grok-jit-proof", action="store_true", help="Install Grok JIT hooks & disabled list JSON.")
     parser.add_argument("--write-grok-config", action="store_true", help="Merge skills.disabled into ~/.grok/config.toml.")
     parser.add_argument("--remove-legacy-orchestrator", action="store_true", help="Back up and remove legacy V1 skill-orchestrator collisions.")
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="SHA-256 compare --target dests (and Grok hooks) to this checkout; do not install.",
+    )
     args = parser.parse_args()
 
     home = Path(args.home).resolve()
-    agy_config_target = home / ".gemini" / "config" / "skills" / "skill-orchestrator"
-    agy_backup_root = agy_config_target.parent / ".backups"
+
+    if args.verify:
+        report = verify_install(args.target, home)
+        print(json.dumps(report, indent=2))
+        return 0 if report.get("ok") else 1
 
     if args.rollback:
-        res = rollback_target(agy_config_target, agy_backup_root, args.dry_run)
-        print(json.dumps(res, indent=2))
-        return 0
+        results: list[dict[str, str]] = []
+        restored = 0
+        for label, dest in resolve_targets(args.target, home):
+            broot = dest.parent / ".backups"
+            try:
+                item = rollback_target(dest, broot, args.dry_run)
+                item["label"] = label
+                results.append(item)
+                if item.get("status") in {"rolled-back", "dry-run"}:
+                    restored += 1
+            except FileNotFoundError as exc:
+                results.append(
+                    {"label": label, "status": "skipped", "target": str(dest), "reason": str(exc)}
+                )
+        print(json.dumps({"status": "rollback", "results": results}, indent=2))
+        return 0 if restored else 1
 
     targets = resolve_targets(args.target, home)
     with tempfile.TemporaryDirectory(prefix="skill-orchestrator2-stage-") as stage_tmp:
@@ -224,7 +343,7 @@ def main() -> int:
         if args.grok_jit_proof:
             hooks_dir = home / ".grok" / "hooks"
             hooks_dir.mkdir(parents=True, exist_ok=True)
-            for hname in ("inject_load_list.py", "enforce_load_list.py", "session_start_jit.py", "jit_path.py"):
+            for hname in HOOK_PY_FILES:
                 shutil.copy2(stage_dir / "hooks" / hname, hooks_dir / hname)
             hook_json = hooks_dir / "skill-orchestrator-jit.json"
             jit.write_grok_hook_json(hook_json, [sys.executable], hooks_dir)
@@ -257,6 +376,7 @@ def main() -> int:
             sys.stderr.write(smoke.stderr)
             return smoke.returncode
 
+        skipped = unselected_existing_dests(args.target, home)
         print(
             json.dumps(
                 {
@@ -265,6 +385,7 @@ def main() -> int:
                     "removed_legacy": removed_legacy,
                     "grok_jit": jit_info,
                     "global_agents": agents_status,
+                    "skipped": skipped,
                 },
                 indent=2,
             )

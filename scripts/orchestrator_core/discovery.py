@@ -28,7 +28,24 @@ from .ranking import (
     score_skill,
     tokenize,
 )
-from .security import path_is_sandboxed, safe_relpath, sandbox_roots, scan_skill_security, scan_text_security
+from .security import safe_relpath, sandbox_roots, scan_skill_security, scan_text_security
+
+
+def discovery_sandbox_roots(
+    home_dir: Path,
+    project_dir: Path,
+    repo_root: Path | None,
+) -> list[Path]:
+    """Sandbox plus workspace ancestors that discovery is allowed to walk."""
+    allowed = sandbox_roots(home_dir, project_dir, repo_root)
+    for _, folder in iter_workspace_ancestors(project_dir, repo_root, home_dir=home_dir):
+        try:
+            resolved = folder.resolve()
+        except OSError:
+            continue
+        if resolved not in allowed:
+            allowed.append(resolved)
+    return allowed
 
 
 def canonical_skill_name(name: str) -> str:
@@ -106,7 +123,6 @@ def expand_skills_json(
     resolved_paths: list[Path] = []
     seen: set[str] = set()
     base_dir = manifest_path.parent
-    allowed = sandbox_roots(home_dir, project_dir, repo_root)
 
     for entry in raw_entries:
         path_str: str | None = None
@@ -128,7 +144,7 @@ def expand_skills_json(
             candidate = p.resolve() if p.is_absolute() else (base_dir / p).resolve()
 
         key_norm = str(candidate).lower()
-        if key_norm not in seen and candidate.exists() and path_is_sandboxed(candidate, allowed):
+        if key_norm not in seen and candidate.exists():
             seen.add(key_norm)
             resolved_paths.append(candidate)
 
@@ -295,13 +311,6 @@ def walk_skill_files(
     found: list[Path] = []
     visited_real_dirs: set[str] = set()
     root_str = str(root)
-    allowed = list(allowed_roots or [])
-    try:
-        search_real = Path(os.path.realpath(root_str))
-        if search_real not in allowed:
-            allowed.append(search_real)
-    except OSError:
-        pass
 
     for dirpath, dirnames, filenames in os.walk(root_str, followlinks=True):
         real_dir = os.path.realpath(dirpath)
@@ -310,8 +319,11 @@ def walk_skill_files(
             continue
         visited_real_dirs.add(real_dir)
 
-        rel = os.path.relpath(dirpath, root_str)
-        depth = 0 if rel == "." else rel.count(os.sep) + 1
+        try:
+            rel = os.path.relpath(dirpath, root_str)
+            depth = 0 if rel == "." else rel.count(os.sep) + 1
+        except ValueError:
+            depth = 0
         if depth >= max_depth:
             dirnames[:] = []
         else:
@@ -321,14 +333,12 @@ def walk_skill_files(
 
         for fname in filenames:
             if fname.lower() == "skill.md":
-                candidate = Path(dirpath) / fname
-                if path_is_sandboxed(candidate, allowed):
-                    found.append(candidate)
+                found.append(Path(dirpath) / fname)
 
     return sorted(found, key=lambda p: str(p).lower())
 
 
-def walk_agent_files(root: Path) -> list[Path]:
+def walk_agent_files(root: Path, allowed_roots: list[Path] | None = None) -> list[Path]:
     """Find custom agent definitions (agents/*.md or agents/*/agent.md) with cycle safety."""
     if not root.is_dir():
         return []
@@ -343,8 +353,11 @@ def walk_agent_files(root: Path) -> list[Path]:
             continue
         visited_real_dirs.add(real_dir)
 
-        rel = os.path.relpath(dirpath, root_str)
-        depth = 0 if rel == "." else rel.count(os.sep) + 1
+        try:
+            rel = os.path.relpath(dirpath, root_str)
+            depth = 0 if rel == "." else rel.count(os.sep) + 1
+        except ValueError:
+            depth = 0
         if depth >= 1:
             dirnames[:] = []
         else:
@@ -440,6 +453,7 @@ def discover_agents(
     shadowed: list[dict[str, str]] = []
     scanned_roots: list[str] = []
     seen_real_roots: set[str] = set()
+    allowed = discovery_sandbox_roots(home_dir, project_dir, repo_root)
 
     for rank, scope, trust, root in build_agent_roots(
         project_dir,
@@ -455,7 +469,7 @@ def discover_agents(
         seen_real_roots.add(real_root)
         scanned_roots.append(str(root))
 
-        for agent_file in walk_agent_files(root):
+        for agent_file in walk_agent_files(root, allowed_roots=allowed):
             try:
                 content = agent_file.read_text(encoding="utf-8", errors="replace")
             except OSError:
@@ -540,7 +554,7 @@ def discover_skills(
     ignored: list[dict[str, str]] = []
     scanned_roots: list[str] = []
     seen_real_roots: set[str] = set()
-    allowed = sandbox_roots(home_dir, project_dir, repo_root)
+    allowed = discovery_sandbox_roots(home_dir, project_dir, repo_root)
     cache = (
         load_record_cache(project_dir, home_dir=home_dir)
         if use_cache

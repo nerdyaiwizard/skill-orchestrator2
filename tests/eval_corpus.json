@@ -83,6 +83,48 @@
     "must_exclude": ["test-driven-development", "chrome-extensions"]
   },
   {
+    "id": "slash-command-repo-review",
+    "task": "/skill-orchestrator2 review full repo end to end",
+    "plant": [
+      {"name": "code-reviewer", "description": "Review code for bugs, regressions, and security issues."},
+      {"name": "skill-design-principles", "description": "Write and edit skills well."},
+      {"name": "writing-skills", "description": "Create and edit skills."},
+      {"name": "skill-creator", "description": "Create a new skill from examples."},
+      {"name": "instagrow-review-recovery", "description": "Resolve release-review blockers and continue review feedback in this repo."},
+      {"name": "recipe-review-meet-participants", "description": "Review who attended a Google Meet conference."},
+      {"name": "recipe-review-overdue-tasks", "description": "Triage overdue tasks in a list."}
+    ],
+    "must_include": ["code-reviewer"],
+    "must_exclude": [
+      "skill-design-principles",
+      "writing-skills",
+      "skill-creator",
+      "instagrow-review-recovery",
+      "recipe-review-meet-participants",
+      "recipe-review-overdue-tasks"
+    ]
+  },
+  {
+    "id": "product-owner-repo-review",
+    "task": "end to end review of the repo, assume the role of product owner and suggest next steps being fully autonomous in thinking and approach",
+    "plant": [
+      {"name": "review", "description": "Reviews the completed track work against guidelines and the plan."},
+      {"name": "review-agent", "description": "Perform a read-only, defect-first review of a specified code change."},
+      {"name": "code-reviewer", "description": "Review code for bugs, regressions, and security issues."},
+      {"name": "instagrow-review-recovery", "description": "Resolve release-review blockers and continue review feedback in this repo."},
+      {"name": "recipe-review-meet-participants", "description": "Review who attended a Google Meet conference."},
+      {"name": "recipe-review-overdue-tasks", "description": "Triage overdue tasks in a list."},
+      {"name": "skill-design-principles", "description": "Write and edit skills well."}
+    ],
+    "must_include": ["review"],
+    "must_exclude": [
+      "instagrow-review-recovery",
+      "recipe-review-meet-participants",
+      "recipe-review-overdue-tasks",
+      "skill-design-principles"
+    ]
+  },
+  {
     "id": "docker-deploy",
     "task": "deploy docker service",
     "plant": [
